@@ -290,7 +290,7 @@ ui = [
     "RCL IND 39", "ABS", "IP", "RCL IND 39", "SIGN", "×", "STO 13",   # piece -6..6
     "RCL 84", "RCL 85", "+", "2", "MOD", "X≠0?", "GTO @DR5",   # dark square:
     "RCL 13", "X=0?", "XEQ @S13",                               # dots everywhere, or
-    "RCL 13", "X≠0?", "XEQ @S14",                               # dots round a piece
+    "RCL 13", "X≠0?", "XEQ @OVL",                               # dots round a piece
     "RCL 85", "4.5", "RCL 32", "3.5", "×", "-", "X≠Y?", "XEQ @S29",   # fill corner gaps
     "RCL 84", "4.5", "RCL 32", "3.5", "×", "-", "X≠Y?", "XEQ @S30",   # where no coordinate is
     "LBL @DR5",
@@ -345,6 +345,11 @@ for i, h in enumerate(HELP):
     ui += big_at(h, Y[4 + i], PX)
 ui += [
     "RTN",
+    "LBL @OVL",                         # dark square with a piece: dots up to its outline
+    "XEQ @S14",
+    "RCL 13", "STO 04", "ABS", "15", "+", "STO 13", "XEQ @SPR",
+    "RCL 04", "STO 13",
+    "RTN",
     "LBL @WH", *big_at("White", Y[0], PX + 60), "RTN",
     "LBL @BL", *big_at("Black", Y[0], PX + 60), "RTN",
     # square R39 -> R51 row, R52 column of its top-left pixel
@@ -384,7 +389,7 @@ ui += ["CF 04", "CF 08", "RTN"]
 
 # sprites: R13 = code, R51/R52 = square origin. Most common codes are tested first.
 sp = sprite_list()
-order = [5, 7] + [c for c in range(13) if c in sp and c not in (5, 7)] + [26, 27, 28]
+order = [5, 7, 16] + [c for c in range(13) if c in sp and c not in (5, 7)] + [17, 18, 19, 20, 21, 26, 27, 28]
 ui += ["LBL @SPR", "RCL 13"]
 for c in order[:-1]:
     ui += [str(c), "X=Y?", f"GTO @S{c}", "R↓"]

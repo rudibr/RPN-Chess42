@@ -259,6 +259,26 @@ def dark_square(window):
     return img
 
 
+def window_fill(piece):
+    """Dots inside the clear window of a dark square, up to 1 pixel from the piece's
+    outline. Drawn with dark_square(True) this gives the full dotted look around a piece.
+    Same for both colours, as it depends only on the piece's shape."""
+    off = (SQ - 20) // 2
+    g = grid(PIECES[piece])
+    sil = [[False] * SQ for _ in range(SQ)]
+    for y in range(20):
+        for x in range(20):
+            sil[y + off][x + off] = g[y][x]
+    mask = dilate(sil, 1)
+    img = blank()
+    for y in range(4, SQ - 4):
+        for x in range(4, SQ - 4):
+            notch = (x < 5 and y < 7) or (x >= SQ - 5 and y >= SQ - 7)
+            if dots(x, y) and not mask[y][x] and not notch:
+                img[y][x] = True
+    return img
+
+
 def sprite_list():
     """code -> bitmap. Pieces: code = p+6 (p = -6..6 signed type, 0..5 black, 7..12 white),
     drawn on top of the square background. 13 empty dark square, 14 dark square with a
@@ -266,6 +286,8 @@ def sprite_list():
     out = {}
     for p in list(range(-6, 0)) + list(range(1, 7)):
         out[p + 6] = square_bitmap(PTYPES[abs(p) - 1], p > 0, False)
+    for t in range(1, 7):                    # 16..21: dots round a pawn .. king
+        out[15 + t] = window_fill(PTYPES[t - 1])
     out[13] = dark_square(False)
     out[14] = dark_square(True)
     out[26] = frame_bitmap()
