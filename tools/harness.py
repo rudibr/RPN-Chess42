@@ -7,7 +7,7 @@ TYPE = {chess.PAWN:1, chess.KNIGHT:2, chess.BISHOP:3, chess.ROOK:4, chess.QUEEN:
 def sq42(s): return 110 + 10*(s//8+1) + (s%8+1)
 def sqpc(q): return (q//10 - 11 - 1)*8 + (q%10 - 1)
 
-SVCODE = {"ChGEN0": 1, "ChMAKE": 2, "ChMCHK": 3, "ChUNMK": 4, "ChSRCH": 5, "ChHASMV": 6, "ChINCHK": 7, "ChRESC": 8}
+SVCODE = {"ChGEN0": 1, "ChMAKE": 2, "ChMCHK": 3, "ChUNMK": 4, "ChSRCH": 5, "ChHASMV": 6, "ChINCHK": 7, "ChRESC": 8, "Ch960": 9}
 def svc(c, name):
     c.flags[6] = True; c.regs[38] = D(SVCODE[name]); c.xeq('CHESS')
 
@@ -33,12 +33,20 @@ def load(c, b):
     R[5] = D(1 if b.turn else -1)
     R[7] = D(sq42(b.ep_square)) if b.ep_square is not None else D(0)
     cr = 0
-    if b.castling_rights & chess.BB_H1: cr |= 1
-    if b.castling_rights & chess.BB_A1: cr |= 2
-    if b.castling_rights & chess.BB_H8: cr |= 4
-    if b.castling_rights & chess.BB_A8: cr |= 8
+    for sq in chess.scan_forward(b.castling_rights):
+        color = sq < 32
+        k = b.king(color)
+        kside = sq > k
+        cr |= (1 if kside else 2) * (1 if color else 4)
     R[8] = D(cr)
     R[9] = D(sq42(b.king(chess.WHITE))); R[10] = D(sq42(b.king(chess.BLACK)))
+    # castling start squares (white's; black's are +70): king, king-side rook, queen-side rook
+    ks = R[37] = D(sq42(b.king(chess.WHITE) if b.has_castling_rights(chess.WHITE) else b.king(chess.BLACK) - 56))
+    R[58], R[36] = D(128), D(121)
+    for color, base in ((chess.WHITE, 0), (chess.BLACK, 56)):
+        for sq in chess.scan_forward(b.castling_rights & (chess.BB_RANK_1 if color else chess.BB_RANK_8)):
+            if (sq - base) > (b.king(color) - base): R[58] = D(sq42(sq - base))
+            else: R[36] = D(sq42(sq - base))
     svc(c,'ChRESC')
 
 def m2uci(m):
@@ -59,7 +67,7 @@ def legal42(c):
         ok = not c.flags[3]
         svc(c,'ChUNMK')
         for i in range(1113):
-            if i in (38,0,1,2,3,4,13,21,22,23,24,25,26,27,28,29,39,63,64,65,66,67,69,34): continue
+            if i in (68,38,0,1,2,3,4,13,21,22,23,24,25,26,27,28,29,39,63,64,65,66,67,69,34): continue
             if c.regs[i] != snap[i]:
                 raise AssertionError(f'unmake mismatch R{i} {snap[i]} -> {c.regs[i]} move {m2uci(m)}')
         if ok: out.append(m2uci(m))
@@ -69,7 +77,7 @@ def legal_pc(b):
     s = set()
     for m in b.legal_moves:
         if m.promotion and m.promotion != chess.QUEEN: continue
-        s.add(m.uci()[:4])
+        s.add(b.uci(m, chess960=True)[:4])
     return s
 
 def check_score(c, b):

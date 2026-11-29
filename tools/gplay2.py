@@ -15,7 +15,7 @@ def goto(u):
 def m2u(m):
     m=int(m); f,t=m//1000,m%1000
     return "abcdefgh"[f%10-1]+str(f//10-11)+"abcdefgh"[t%10-1]+str(t//10-11)
-while int(c.regs[33])!=level: press(21)
+while int(c.regs[33])!=level: press(29)
 # edge test: cursor can't leave board
 goto('a1'); press(LEFT, DOWN); assert int(c.regs[83])==121
 goto('e2'); press(ENTER); goto('e4'); screenshot(c,'c_sel.png'); press(BACK); assert c.regs[49]==0

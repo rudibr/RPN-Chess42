@@ -1,7 +1,6 @@
 """Bitmaps for the graphical DM42 chess board: piece sprites, square variants, 5x7 font."""
 
-SQ = 26          # square size in pixels
-X0, Y0 = 16, 16  # top-left pixel of the board (1-based screen coords)
+SQ = 30          # square size in pixels (board fills the 240-pixel height)
 
 # 20x20 silhouettes ('#' = filled)
 PIECES = {
@@ -171,20 +170,23 @@ def dots(x, y):
 
 
 def square_bitmap(piece, white, dark):
-    """26x26 bitmap for one square."""
+    """SQ x SQ bitmap for one square. Dark squares are dotted, with two small clear
+    corner patches (top-left, bottom-right) where the board coordinates are printed."""
     img = blank()
+    off = (SQ - 20) // 2
     sil = None
     if piece:
         g = grid(PIECES[piece])
         sil = [[False] * SQ for _ in range(SQ)]
         for y in range(20):
             for x in range(20):
-                sil[y + 3][x + 3] = g[y][x]
+                sil[y + off][x + off] = g[y][x]
     if dark:
         mask = dilate(sil, 1) if sil else blank()
         for y in range(SQ):
             for x in range(SQ):
-                if dots(x, y) and not mask[y][x]:
+                notch = (x < 5 and y < 7) or (x >= SQ - 5 and y >= SQ - 7)
+                if dots(x, y) and not mask[y][x] and not notch:
                     img[y][x] = True
     if sil:
         if white:
@@ -220,6 +222,18 @@ def corners_bitmap():
     return img
 
 
+def corner_fill(top_left):
+    """The dots that the corner gap of a dark square leaves out; drawn on dark squares
+    that carry no coordinate label, so only labelled squares keep the gap."""
+    img = blank()
+    for y in range(SQ):
+        for x in range(SQ):
+            inside = (x < 5 and y < 7) if top_left else (x >= SQ - 5 and y >= SQ - 7)
+            if inside and dots(x, y):
+                img[y][x] = True
+    return img
+
+
 def selected_bitmap():
     img = blank()
     for i in range(3, SQ - 3):
@@ -245,6 +259,8 @@ def sprite_list():
     out[26] = frame_bitmap()
     out[27] = corners_bitmap()
     out[28] = selected_bitmap()
+    out[29] = corner_fill(top_left=True)     # dots for the top-left corner gap
+    out[30] = corner_fill(top_left=False)    # dots for the bottom-right corner gap
     return out
 
 
@@ -348,36 +364,50 @@ def text_bytes(s):
     return b"".join(glyph(c) for c in s)
 
 
-def render_preview(path):
-    """Render the initial position the way ChDRAW should draw it (for design review)."""
-    from PIL import Image
-    W, H = 400, 240
-    fb = [[0] * W for _ in range(H)]
-    sp = sprite_list()
-    start = ["RNBQKBNR", "PPPPPPPP"] + ["........"] * 4 + ["pppppppp", "rnbqkbnr"]
-    for r in range(1, 9):
-        for f in range(1, 9):
-            ch = start[r - 1][f - 1]
-            p = 0 if ch == '.' else (PTYPES.index(ch.upper()) + 1) * (1 if ch.isupper() else -1)
-            dark = (r + f) % 2 == 0
-            code = (p + 6) * 2 + dark
-            if code not in sp:
-                continue
-            y = Y0 + (8 - r) * SQ
-            x = X0 + (f - 1) * SQ
-            for (j, a, bs) in strips(sp[code]):
-                for i, b in enumerate(bs):
-                    for k in range(8):
-                        if b >> k & 1:
-                            fb[y + j + k - 1][x + a + i - 1] = 1
-    im = Image.new("1", (W, H), 1)
-    for y in range(H):
-        for x in range(W):
-            if fb[y][x]:
-                im.putpixel((x, y), 0)
-    im = im.convert("L").resize((W * 2, H * 2), Image.NEAREST)
-    im.save(path)
+FONT_SRC.update({
+    'B': "####.|#...#|#...#|####.|#...#|#...#|####.",
+    'F': "#####|#....|#....|####.|#....|#....|#....",
+    'W': "#...#|#...#|#...#|#.#.#|#.#.#|##.##|#...#",
+    '#': ".#.#.|.#.#.|#####|.#.#.|#####|.#.#.|.#.#.",
+})
 
 
-if __name__ == "__main__":
-    render_preview("preview.png")
+def tall_glyph(c):
+    """5x7 glyph doubled in height: (top 6 bytes, bottom 6 bytes), leading blank column."""
+    rows = FONT_SRC[c].split("|")
+    top, bot = [0], [0]
+    for x in range(5):
+        col = 0
+        for y in range(7):
+            if rows[y][x] == '#':
+                col |= 3 << (2 * y)
+        top.append(col & 0xFF)
+        bot.append(col >> 8)
+    return bytes(top), bytes(bot)
+
+
+def tall_bytes(s):
+    return (b"".join(tall_glyph(c)[0] for c in s), b"".join(tall_glyph(c)[1] for c in s))
+
+
+TINY = {
+    '1': ".#.|##.|.#.|.#.|###", '2': "##.|..#|.#.|#..|###", '3': "##.|..#|.#.|..#|##.",
+    '4': "#.#|#.#|###|..#|..#", '5': "###|#..|##.|..#|##.", '6': ".##|#..|###|#.#|###",
+    '7': "###|..#|.#.|.#.|.#.", '8': "###|#.#|###|#.#|###",
+    'a': "...|.##|#.#|#.#|.##", 'b': "#..|##.|#.#|#.#|##.", 'c': "...|.##|#..|#..|.##",
+    'd': "..#|.##|#.#|#.#|.##", 'e': "...|.#.|###|#..|.##", 'f': ".##|#..|##.|#..|#..",
+    'g': ".##|#.#|.##|..#|##.", 'h': "#..|##.|#.#|#.#|#.#",
+}
+
+
+def tiny_glyph(c):
+    """3x5 coordinate label for a 5x7 corner patch: 5 columns, rows at bits 1..5."""
+    rows = TINY[c].split("|")
+    cols = [0]
+    for x in range(3):
+        b = 0
+        for y in range(5):
+            if rows[y][x] == '#':
+                b |= 1 << (y + 1)
+        cols.append(b)
+    return bytes(cols + [0])

@@ -100,6 +100,10 @@ class Calc:
         self.named = {}
         self.fb = [[0] * 400 for _ in range(240)]
         self.keys = []
+        import random as _r
+        self.rng = _r.Random(1)
+        self.time_start = 12 * 3600
+        self.steps_per_sec = 30000
 
     # ---------- decode ----------
     def decode(self, l):
@@ -233,6 +237,8 @@ class Calc:
             self.alpha = (self.alpha + s if app else s)[-44:]
             return
         X, Y = self.X, self.Y
+        if op == 'Y↑X':
+            self.drop(Y ** int(X) if X == X.to_integral_value() else D(float(Y) ** float(X))); self.lift = True; return
         if op in ('+', '-', '×', '÷', 'MOD'):
             if isinstance(X, str) or isinstance(Y, str):
                 raise CalcError('alpha data')
@@ -337,6 +343,25 @@ class Calc:
             self.display.append(self.alpha); return 'PROMPT'
         if op == 'STOP':
             return 'STOP'
+        if op == 'TIME':
+            t = self.time_start + self.steps / self.steps_per_sec
+            t %= 86400
+            h, rem = divmod(t, 3600); m, sec = divmod(rem, 60)
+            v = D(int(h)) + D(int(m)) / 100 + (D(int(sec * 100)) / 100) / 10000
+            self.push(v); return
+        if op == '→HR':
+            h = X.to_integral_value(rounding=ROUND_DOWN); r = (X - h) * 100
+            m = r.to_integral_value(rounding=ROUND_DOWN); sec = (r - m) * 100
+            self.L = X; self.X = h + m / 60 + sec / 3600; self.lift = True; return
+        if op == 'SEED':
+            import random as _r
+            self.rng = _r.Random(str(X)); return
+        if op == 'RAN':
+            self.push(D(str(round(self.rng.random(), 12)))); return
+        if op == 'AND':
+            self.drop(D(int(Y) & int(X))); self.lift = True; return
+        if op == 'BEEP':
+            return
         if op == 'GETKEY':
             if not self.keys:
                 self.pc[1] -= 1
@@ -387,9 +412,10 @@ SIMPLE = {
     'X<0?': 0x66, 'X=0?': 0x67, 'IP': 0x68, 'FP': 0x69, 'X<>Y': 0x71, 'R↑': 0x74,
     'R↓': 0x75, 'LASTX': 0x76, 'CLX': 0x77, 'X=Y?': 0x78, 'X≠Y?': 0x79, 'SIGN': 0x7A,
     'X≤0?': 0x7B, 'AVIEW': 0x7E, 'ENTER': 0x83, 'STOP': 0x84, 'RTN': 0x85, 'BEEP': 0x86,
-    'CLA': 0x87, 'PROMPT': 0x8E,
+    'CLA': 0x87, 'PROMPT': 0x8E, '→HR': 0x6D, 'Y↑X': 0x53,
 }
-TWOBYTE = {'GETKEY': b'\xA2\x6E', 'AGRAPH': b'\xA7\x64', 'CLLCD': b'\xA7\x63', 'PIXEL': b'\xA7\x65'}
+TWOBYTE = {'TIME': b'\xA6\x9C', 'RAN': b'\xA0\x71', 'SEED': b'\xA0\x73', 'AND': b'\xA5\x88',
+           'GETKEY': b'\xA2\x6E', 'AGRAPH': b'\xA7\x64', 'CLLCD': b'\xA7\x63', 'PIXEL': b'\xA7\x65'}
 REGOP = {'RCL': 0x90, 'STO': 0x91, 'STO+': 0x92, 'STO-': 0x93, 'STO×': 0x94, 'STO÷': 0x95,
          'ISG': 0x96, 'DSE': 0x97, 'VIEW': 0x98, 'ASTO': 0x9A, 'ARCL': 0x9B, 'FIX': 0x9C,
          'SF': 0xA8, 'CF': 0xA9, 'FS?C': 0xAA, 'FC?C': 0xAB, 'FS?': 0xAC, 'FC?': 0xAD,
@@ -476,6 +502,8 @@ def encode_line(l):
     if op == 'SIZE':
         n = int(arg)
         return bytes([0xF3, 0xF7, n >> 8, n & 0xFF])
+    if op in ('STO', 'RCL') and re.fullmatch(r'\d\d', arg) and int(arg) <= 15:
+        return bytes([(0x30 if op == 'STO' else 0x20) + int(arg)])   # one-byte short form
     if op in REGOP:
         return bytes([REGOP[op], operand(arg)])
     raise ValueError('cannot encode ' + l)

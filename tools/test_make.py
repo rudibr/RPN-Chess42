@@ -19,7 +19,7 @@ for g in range(15):
         mv = random.choice(legal)
         # find calc move
         ms = {m2uci(m): m for m in gen_list(c)}
-        c.regs[21] = ms[mv.uci()[:4]]
+        c.regs[21] = ms[b.uci(mv, chess960=True)[:4]]
         svc(c,'ChMAKE'); b.push(mv); plies+=1
         s1 = state(c)
         c2 = c  # compare with fresh load into a copy

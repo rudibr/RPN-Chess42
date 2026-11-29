@@ -19,15 +19,16 @@ REG = {
     21: "current move (from*1000+to)", 22: "move: from square", 23: "move: to square",
     24: "move: moving piece", 25: "move: captured piece", 26: "undo: old en-passant square",
     27: "undo: old castling rights", 28: "undo: old score", 29: "move type (1 e.p., 2 castle)",
-    30: "move-list base for this ply", 31: "best root move", 32: "root score", 33: "level (search depth)",
-    34: "ray direction (attack test)", 35: "value returned to parent", 36: "node counter",
+    30: "move-list base for this ply", 31: "best root move", 32: "your colour (+1 White, -1 Black)", 33: "level (search depth)",
+    34: "ray direction (attack test)", 35: "value returned / Chess960 number", 36: "queen-side rook start (White)",
+    37: "king start square (White)",
     38: "engine service code", 39: "temp square",
     40: "direction +1", 41: "direction -1", 42: "direction +10", 43: "direction -10",
     44: "direction +9", 45: "direction -9", 46: "direction +11", 47: "direction -11",
     48: "end of direction list (0)", 49: "UI stage (0 pick piece, 1 pick target)",
     50: "UI selected piece square", 51: "draw row (y)", 52: "draw column (x)",
     53: "UI status message number", 54: "last move (for marks/panel)", 55: "key code",
-    56: "movegen: from square", 57: "movegen: direction pointer", 59: "movegen: target square",
+    56: "movegen: from square", 57: "movegen: direction pointer", 58: "king-side rook start (White)", 59: "movegen: target square",
     60: "movegen: direction", 61: "movegen: piece-list pointer", 62: "movegen: piece-list end",
     63: "attack test: square", 64: "attack test: attacking side", 65: "attack test: direction pointer",
     66: "attack test: walking square", 67: "attack test: direction end", 68: "pawn step (+10/-10)",
@@ -42,7 +43,8 @@ REG = {
     97: "rook direction +10", 98: "rook direction -10", 99: "end of rook list (0)",
 }
 FLAG = {1: "quiescence (captures only)", 2: "king can be captured", 3: "square attacked / in check",
-        5: "side to move has a legal move", 6: "engine service call", 7: "first run: build tables"}
+        4: "game over", 5: "side to move has a legal move", 6: "engine service call",
+        7: "first run: build tables", 8: "castling input retried"}
 SVC_NAME = {v: k for k, v in gen3.SVC.items()}
 
 DOC = {
@@ -58,6 +60,16 @@ DOC = {
     "@ChATT": "flag 03 if square R63 attacked by side R64", "@ChMAKE": "make move R21",
     "@ChUNMK": "undo last move", "@ChPST": "piece-square value of R00 on R01",
     "@ChRESC": "recompute score from scratch",
+    "@ChSETB": "set up position, back rank types in R04", "@Ch960": "set up Chess960 position R35",
+    "@ci_21": "king: note its start square", "@ci_22": "rook: king side or queen side?",
+    "@ci_23": "king-side rook", "@ci_24": "random position number", "@ci_25": "clear rank 1",
+    "@ci_26": "put piece R00 on X-th empty square", "@ci_27": "decode the knight pair",
+    "@ci_28": "place both knights", "@ci_29": "rook, king, rook on the last 3 squares",
+    "@ci_30": "next square", "@ci_31": "back rank -> 8 digits in R04", "@ci_32": "look for empty squares",
+    "@ci_33": "next square", "@ci_34": "found: place the piece",
+    "@ge_76": "castling: squares between empty?", "@ge_77": "next square",
+    "@ge_78": "castling: king path not attacked?", "@ge_79": "test next square",
+    "@ge_80": "put the king back; add the move",
     # setup
     "@ci_15": "centre table: rank loop", "@ci_16": "centre table: file loop",
     "@ci_17": "mark all squares off-board", "@ci_18": "clear board: rank loop",
@@ -80,7 +92,7 @@ DOC = {
     "@ge_50": "occupied target: capture?", "@ge_53": "slider: next direction",
     "@ge_55": "slider: next square on ray", "@ge_54": "slider: ray blocked",
     "@ge_56": "stepper: next direction", "@ge_52": "stepper: empty square",
-    "@ge_60": "castling, king side", "@ge_61": "castling, queen side",
+    "@ge_60": "castling (Chess960 rules)", "@ge_61": "one castling side",
     "@ge_71": "attacker of wanted type on square X?", "@ge_72": "knight/king attackers",
     "@ge_74": "slider attackers: next direction", "@ge_75": "slider attackers: walk ray",
     # make / unmake / evaluation
@@ -88,34 +100,43 @@ DOC = {
     "@ma_84": "not a double push", "@ma_85": "promotion to queen", "@ma_86": "normal piece",
     "@ma_87": "put piece on target square", "@ma_88": "switch side to move",
     "@ma_81": "piece value -> piece-list register", "@ma_89": "castling rights for square X",
-    "@ma_72": "corner or king square?", "@ma_93": "a1: lose WQ", "@ma_94": "e1: lose WK+WQ",
-    "@ma_95": "h1: lose WK", "@ma_96": "a8: lose BQ", "@ma_97": "e8: lose BK+BQ", "@ma_98": "h8: lose BK",
-    "@ma_99": "clear castling bit X", "@ma_90": "castle king side: rook", "@ma_91": "castle queen side: rook",
-    "@ma_92": "move the rook", "@ma_65": "undo en passant", "@ma_66": "captured piece restored",
-    "@ma_67": "undo castling rook", "@ma_68": "restore king square", "@ma_69": "restore score, e.p., rights",
-    "@ma_70": "king side rook back", "@ma_71": "put rook back", "@ma_76": "pawn value",
+    "@ma_72": "rank 1 or 8: start squares?", "@ma_93": "add rights bits if square matches",
+    "@ma_90": "castling move", "@ma_91": "castling target squares", "@ma_92": "king side",
+    "@ma_65": "undo en passant", "@ma_67": "undo castling", "@ma_68": "restore king square",
+    "@ma_69": "restore score, e.p., rights", "@ma_76": "pawn value",
     "@ma_77": "apply colour sign", "@ma_78": "next piece", "@ma_79": "piece captured: skip",
     # UI
-    "@UINIT": "build glyph tables", "@REDRAW": "redraw screen, then wait for key",
+    "@UINIT": "build glyph tables, reset clocks", "@REDRAW": "redraw screen, then wait for key",
     "@KEY": "wait for a key", "@UP": "8: cursor up", "@DOWN": "2: cursor down", "@LEFT": "4: cursor left",
     "@RIGHT": "6: cursor right", "@MOVE": "move cursor if it stays on board", "@ENTER": "ENTER pressed",
-    "@NOTOWN": "not your piece", "@DEST": "target chosen: try the move", "@SCAN": "search move list",
-    "@SCAN2": "end of list?", "@FOUND": "move found: make it", "@ILLEGAL": "illegal move",
-    "@LEGAL": "legal: computer replies", "@LEVEL": "9: next level", "@CLEAR": "<-: clear selection",
-    "@QUIT": "EXIT: back to normal display", "@ENGINE": "computer's move", "@SETCHK": "status: check",
-    "@SETEND": "status: game over", "@SETMATE": "status: I win", "@NOMOVE": "computer has no move",
-    "@SETWIN": "status: you win", "@DRAW": "draw whole screen", "@DR1": "board: rank loop",
-    "@DR2": "board: file loop", "@DR3": "cursor frame", "@DR4": "board border",
-    "@BRD1": "horizontal border lines", "@BRD2": "vertical border lines", "@CRD": "coordinates a-h, 1-8",
-    "@PN1": "panel: move line", "@PN2": "panel: cursor square", "@SQXY": "square R39 -> row R51, col R52",
-    "@SQB": "big text: square name X", "@BIG1": "big text: one character", "@SPR": "draw sprite R13",
+    "@NOTOWN": "not your piece", "@DEST": "target chosen: try the move", "@SCAN0": "search move list",
+    "@SCAN": "next list entry", "@SCAN2": "end of list?", "@NOTFND": "not found: king two squares?",
+    "@CK": "king side rook", "@CR": "castle onto that rook", "@FOUND": "move found: make it",
+    "@BAD": "illegal move", "@LEGAL": "legal move made", "@LEVEL": "1: next level",
+    "@CLEAR": "<-: clear selection", "@SWAP": "+/-: change sides", "@PLAY": "0: calculator moves for you",
+    "@N960": "9: type a Chess960 number", "@QUIT": "EXIT: back to normal display",
+    "@EKEY": "keys while typing the number", "@E0": "digit 0", "@EDIG": "add digit (max 3)",
+    "@EBS": "<-: delete digit", "@ECAN": "EXIT: cancel", "@EOK": "ENTER: start the game",
+    "@EBEEP": "number too big", "@ERND": "no number: random", "@ESET": "set up the Chess960 game",
+    "@AUTO": "calculator's turn?", "@ENGINE": "calculator moves", "@SETCHK": "status: check",
+    "@SETEND": "game over: mate or stalemate", "@NOMOVE": "side to move has no move",
+    "@TICK": "update the clocks", "@CLR": "reset the clocks",
+    "@DRAW": "draw whole screen", "@DR1": "board: rank loop", "@DR2": "board: file loop",
+    "@DR3": "cursor frame", "@DR5": "next file", "@FTL": "fill top-left corner dots",
+    "@FBR": "fill bottom-right corner dots", "@DR4": "line beside the board", "@SEP": "next 8 pixels of the line",
+    "@CRD": "coordinates in the edge squares", "@WH": "text: White", "@BL": "text: Black",
+    "@PN2": "panel: cursor square", "@SQXY": "square R39 -> row R51, col R52",
+    "@CLK": "clock X seconds as mm:ss", "@TD": "tall digit X", "@TG": "tall character from registers",
+    "@TSQ": "tall square name X", "@MSG9": "status: Chess960 number", "@MSG10": "status: number being typed",
+    "@EDL": "next typed digit", "@SPR": "draw sprite R13",
 }
 for k, m in gen3.MSGS.items():
     DOC[f"@MSG{k}"] = f'status text "{m}"'
 for c in gen3.sp:
     if c >= 26:
         DOC[f"@S{c}"] = {26: "sprite: cursor frame", 27: "sprite: last-move corners",
-                         28: "sprite: selected piece"}[c]
+                         28: "sprite: selected piece", 29: "sprite: top-left corner dots",
+                         30: "sprite: bottom-right corner dots"}[c]
     elif c == 13:
         DOC[f"@S{c}"] = "sprite: empty dark square"
     else:
@@ -127,14 +148,10 @@ def comment_for(sym, prev):
     m = re.fullmatch(r'LBL (@\S+|"\w+")', sym)
     if m:
         name = m.group(1)
-        if name.startswith("@T"):
-            return "sprite search tree"
         return DOC.get(name, "")
     m = re.fullmatch(r'(GTO|XEQ) (@\S+)', sym)
     if m:
         name = m.group(2)
-        if name.startswith("@T"):
-            return "-> sprite search tree"
         d = DOC.get(name, "")
         return ("-> " + d) if d else ""
     if sym == 'XEQ "CHESS"' and prev:
@@ -182,7 +199,8 @@ HEADER = [
     "' Board: R100-R219 (10x12 mailbox, a1 = R121, h8 = R198); piece = side*(type + k/100)",
     "'   type P1 N2 B3 R4 Q5 K6, k = piece-list slot (R1081-R1112), off-board = 0.5",
     "' Node records R220-R355, move lists R360-R999, centre table R1001-R1078,",
-    "' small glyphs R1141-R1158, large glyphs R1160-R1223.",
+    "' coordinate glyphs R1141-R1158, panel glyphs R1160-R1195, clocks R1196-R1198,",
+    "' Chess960 number entry R1199-R1200.",
     "' Strings with picture data use [xHH] for byte HH. Load CHESS.raw rather than this text.",
     "",
 ]

@@ -23,6 +23,7 @@ def decode(data):
             if i<len(data) and data[i]==0: i+=1
             continue
         if b==0x00: i+=1; continue
+        if 0x20<=b<=0x3F: out.append(f"{'RCL' if b<0x30 else 'STO'} {b&0x0F:02d}"); i+=1; continue
         if b in RS: out.append(RS[b]); i+=1; continue
         if b in RR: out.append(f"{RR[b]} {opnd(data[i+1])}"); i+=2; continue
         if 0x01<=b<=0x0F: out.append(f"LBL {b-1:02d}"); i+=1; continue
@@ -34,7 +35,8 @@ def decode(data):
         if b==0xC0:
             if data[i+2]==0x0D: out.append("END"); i+=3; continue
             n=(data[i+2]&0x0F)-1; out.append(f"LBL \"{''.join(map(ch,data[i+4:i+4+n]))}\""); i+=4+n; continue
-        if b==0xA2 and data[i+1]==0x6E: out.append('GETKEY'); i+=2; continue
+        two={(0xA2,0x6E):'GETKEY',(0xA6,0x9C):'TIME',(0xA0,0x71):'RAN',(0xA0,0x73):'SEED',(0xA5,0x88):'AND'}
+        if (b, data[i+1] if i+1<len(data) else -1) in two: out.append(two[(b,data[i+1])]); i+=2; continue
         if b==0xA7 and data[i+1] in (0x63,0x64,0x65): out.append({0x63:'CLLCD',0x64:'AGRAPH',0x65:'PIXEL'}[data[i+1]]); i+=2; continue
         if b==0xF3 and data[i+1]==0xF7: out.append(f"SIZE {data[i+2]*256+data[i+3]}"); i+=4; continue
         if 0xF1<=b<=0xFF:
