@@ -7,7 +7,7 @@ TYPE = {chess.PAWN:1, chess.KNIGHT:2, chess.BISHOP:3, chess.ROOK:4, chess.QUEEN:
 def sq42(s): return 110 + 10*(s//8+1) + (s%8+1)
 def sqpc(q): return (q//10 - 11 - 1)*8 + (q%10 - 1)
 
-SVCODE = {"ChGEN0": 1, "ChMAKE": 2, "ChMCHK": 3, "ChUNMK": 4, "ChSRCH": 5, "ChHASMV": 6, "ChINCHK": 7, "ChRESC": 8, "Ch960": 9}
+SVCODE = {"ChGEN0": 1, "ChMAKE": 2, "ChMCHK": 3, "ChUNMK": 4, "ChSRCH": 5, "ChHASMV": 6, "ChINCHK": 7, "ChRESC": 8}
 def svc(c, name):
     c.flags[6] = True; c.regs[38] = D(SVCODE[name]); c.xeq('CHESS')
 

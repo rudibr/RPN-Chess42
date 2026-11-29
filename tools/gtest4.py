@@ -34,15 +34,6 @@ c = new_calc(); press(PM); print("after +/-: you =", c.regs[32], " side to move 
 screenshot(c, 't_swap.png')
 # 4. 0 = play for me: two moves happen (yours by the calculator, then its reply)
 c = new_calc(); press(ZERO); b = chess.Board(); print("after 0: side to move =", c.regs[5], "(1 = your turn again)", "last:", m2uci(c.regs[54]))
-# 5. Chess960 #518 is the normal start; typing, backspace, enter
-c = new_calc(); press(NINE, DIG[5], DIG[1], DIG[9], BACK, DIG[8]); screenshot(c, 't_entry.png'); press(ENTER)
-print("960 #518 == standard:", calc_fen() == chess.Board().board_fen(), "status", c.regs[53])
-# 6. a specific 960 position and the start screen
-c = new_calc(); press(NINE, DIG[1], DIG[1], DIG[3], ENTER)
-print("960 #113:", calc_fen() == chess.Board.from_chess960_pos(113).board_fen(), "status", c.regs[53]); screenshot(c, 't_960.png')
-# 7. random 960 (ENTER with no digits) and out-of-range 960 refused
-c = new_calc(); press(NINE, DIG[9], DIG[9], DIG[9], ENTER); print("999 refused, still typing:", c.regs[53] == 10)
-press(BACK, BACK, BACK, ENTER); n = int(c.regs[1199]); print("random 960 #", n, calc_fen() == chess.Board.from_chess960_pos(n).board_fen())
 # 8. clocks run for the side to move
 c = new_calc(); move('e2e4'); print("clocks W/B (s):", round(float(c.regs[1196]), 1), round(float(c.regs[1197]), 1))
 screenshot(c, 't_clock.png')

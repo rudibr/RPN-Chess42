@@ -8,7 +8,7 @@ import gen_listing as G
 from gfx import sprite_list, strips, glyph, FONT_SRC, tall_glyph, tall_bytes, tiny_glyph
 
 SVC = {"ChGEN0": 1, "ChMAKE": 2, "ChMCHK": 3, "ChUNMK": 4, "ChSRCH": 5,
-       "ChHASMV": 6, "ChINCHK": 7, "ChRESC": 8, "Ch960": 9}
+       "ChHASMV": 6, "ChINCHK": 7, "ChRESC": 8}
 
 
 def svc(name):
@@ -102,7 +102,7 @@ def localize(prog_lines, tag):
 engine = [
     'LBL "CHESS"',
     "FS?C 06", "GTO @SVC",
-    "SIZE 1201",
+    "SIZE 1199",
     "XEQ @ChCINIT",
     "XEQ @ChSETUP",
     "0", "STO 49", "STO 54",
@@ -124,14 +124,13 @@ engine += ["END"]
 # Board: 30-pixel squares filling the 240-pixel height (x 1..240). Panel from x = 244.
 # UI registers: R32 your colour (+1/-1), R49 selection stage, R50 selected square,
 # R53 status, R54 last move, R83 cursor; R1196/R1197 White/Black clock (s),
-# R1198 time of last clock update, R1199 Chess960 number being typed / played,
-# R1200 digits typed. Flag 04 = game over, flag 08 = castling input retried.
+# R1198 time of last clock update. Flag 04 = game over, flag 08 = castling input retried.
 PX = 244
 Y = [3 + 20 * i for i in range(12)]
 MSGS = {1: "Your move", 2: "Thinking...", 3: "Illegal move", 4: "Check!",
         5: "Mate - I win", 6: "Mate - you win", 7: "Stalemate", 8: "Pick own piece"}
 HELP = ["8/2/4/6 move", "ENTER select", "<- clear", "+/- change sides",
-        "0 play for me", "1 level", "9 Chess960", "EXIT quit"]
+        "0 play for me", "1 level", "EXIT quit"]
 
 
 def tall_at(s, y, x):
@@ -154,7 +153,6 @@ ui = [
     "LBL @KEY",
     "GETKEY",
     "STO 55",
-    "RCL 53", "10", "X=Y?", "GTO @EKEY",      # typing a Chess960 number
     "RCL 55", "13", "X=Y?", "GTO @ENTER",
     "RCL 55", "20", "X=Y?", "GTO @UP",        # 8
     "RCL 55", "30", "X=Y?", "GTO @DOWN",      # 2
@@ -164,7 +162,6 @@ ui = [
     "RCL 55", "15", "X=Y?", "GTO @SWAP",      # +/-
     "RCL 55", "34", "X=Y?", "GTO @PLAY",      # 0
     "RCL 55", "29", "X=Y?", "GTO @LEVEL",     # 1
-    "RCL 55", "21", "X=Y?", "GTO @N960",      # 9
     "RCL 55", "33", "X=Y?", "GTO @QUIT",      # EXIT
     "GTO @KEY",
     "LBL @UP", "10", "GTO @MOVE",
@@ -241,11 +238,6 @@ ui = [
     "LBL @PLAY",                        # 0: the calculator moves for you
     "FS? 04", "GTO @KEY",
     "GTO @ENGINE",
-    "LBL @N960",                        # 9: start typing a Chess960 number
-    "0", *ptr(1199), "R↓", "STO IND 39", *ptr(1200), "R↓", "STO IND 39",
-    "0", "STO 49",
-    "10", "STO 53",
-    "GTO @REDRAW",
     "LBL @QUIT",
     "XEQ @TICK",
     "CLLCD",
@@ -254,47 +246,6 @@ ui = [
     '├"[LF]continue"',
     "AVIEW",
     "RTN",
-    # ---- Chess960 number entry
-    "LBL @EKEY",
-    "RCL 55", "17", "X=Y?", "GTO @EBS",
-    "RCL 55", "13", "X=Y?", "GTO @EOK",
-    "RCL 55", "33", "X=Y?", "GTO @ECAN",
-    "RCL 55", "34", "X=Y?", "GTO @E0",
-    "RCL 55", "19", "-", "STO 04",      # digit keys: 7 8 9 / 4 5 6 / 1 2 3
-    "X<0?", "GTO @KEY",
-    "15", "X≤Y?", "GTO @KEY",
-    "RCL 04", "5", "MOD", "2", "X<Y?", "GTO @KEY",
-    "7", "RCL 04", "5", "÷", "IP", "3", "×", "-", "RCL 04", "5", "MOD", "+",
-    "GTO @EDIG",
-    "LBL @E0", "0",
-    "LBL @EDIG",
-    "STO 04",
-    *ptr(1200), "RCL IND 39", "3", "X≤Y?", "GTO @KEY",
-    "1", "STO+ IND 39",
-    *ptr(1199), "RCL IND 39", "10", "×", "RCL 04", "+", "STO IND 39",
-    "GTO @REDRAW",
-    "LBL @EBS",
-    *ptr(1200), "RCL IND 39", "X=0?", "GTO @KEY",
-    "1", "STO- IND 39",
-    *ptr(1199), "RCL IND 39", "10", "÷", "IP", "STO IND 39",
-    "GTO @REDRAW",
-    "LBL @ECAN",
-    "1", "STO 53",
-    "GTO @REDRAW",
-    "LBL @EOK",
-    *ptr(1200), "RCL IND 39", "X=0?", "GTO @ERND",
-    *ptr(1199), "RCL IND 39", "960", "X≤Y?", "GTO @EBEEP",
-    "R↓", "STO 35",
-    "GTO @ESET",
-    "LBL @EBEEP", "BEEP", "GTO @KEY",
-    "LBL @ERND", "1", "+/-", "STO 35",
-    "LBL @ESET",
-    *svc("Ch960"),
-    "RCL 35", *ptr(1199), "R↓", "STO IND 39",
-    "0", "STO 49", "STO 54",
-    "9", "STO 53",
-    "XEQ @CLR",
-    "GTO @AUTO",
     # ---- whose turn: the calculator moves when it is not your colour
     "LBL @AUTO",
     "FS? 04", "GTO @REDRAW",
@@ -401,7 +352,7 @@ ui = [
     str(Y[1]), "STO 51", str(PX + 114), "STO 52",
     "RCL 33", "XEQ @TD",
 ]
-for k in list(MSGS) + [9, 10]:
+for k in MSGS:
     ui += ["RCL 53", str(k), "X=Y?", f"XEQ @MSG{k}"]
 ui += [
     # line 4: the move being entered
@@ -455,22 +406,6 @@ ui += [
 for k, m in MSGS.items():
     ui += [f"LBL @MSG{k}"] + tall_at(m, Y[2], PX) + ["RTN"]
 ui += [
-    "LBL @MSG9",                        # Chess960 #nnn
-    *tall_at("Chess960 #", Y[2], PX),
-    str(Y[2]), "STO 51", str(PX + 60), "STO 52",
-    *ptr(1199), "RCL IND 39", "STO 02",
-    "100", "÷", "IP", "XEQ @TD",
-    "RCL 02", "10", "÷", "IP", "10", "MOD", "XEQ @TD",
-    "RCL 02", "10", "MOD", "GTO @TD",
-    "LBL @MSG10",                       # Pos 0-959: typed digits
-    *tall_at("Pos 0-959:", Y[2], PX),
-    str(Y[2]), "STO 51", str(PX + 66), "STO 52",
-    *ptr(1200), "RCL IND 39", "STO 02",
-    "LBL @EDL",
-    "RCL 02", "X=0?", "RTN",
-    "1", "STO- 02",
-    *ptr(1199), "RCL IND 39", "10", "RCL 02", "Y↑X", "÷", "IP", "10", "MOD", "XEQ @TD",
-    "GTO @EDL",
 ]
 # one-time tables: tiny coordinate glyphs and tall panel glyphs
 ui += ["LBL @UINIT", "1141", "STO 03"]

@@ -256,58 +256,6 @@ cinit += P(
     "LBL 23",
     "R↓", "STO 58",
     "RTN",
-    # ---- Chess960 start position number R35 (0-959, Scharnagl numbering; <0 = random)
-    'LBL "Ch960"',
-    "RCL 35", "X<0?", "XEQ 24",
-    "121", "STO 03",
-    "LBL 25",
-    "0", "STO IND 03",
-    "1", "STO+ 03", "RCL 03", "129", "X≠Y?", "GTO 25",
-    "RCL 35", "STO 01",
-    "RCL 01", "4", "MOD", "2", "×", "122", "+", "STO 03", "3", "STO IND 03",   # light bishop
-    "RCL 01", "4", "÷", "IP", "STO 01",
-    "RCL 01", "4", "MOD", "2", "×", "121", "+", "STO 03", "3", "STO IND 03",   # dark bishop
-    "RCL 01", "4", "÷", "IP", "STO 01",
-    "5", "STO 00", "RCL 01", "6", "MOD", "XEQ 26",                           # queen
-    "RCL 01", "6", "÷", "IP", "STO 01",
-    "0", "STO 02",                                                            # knights
-    "LBL 27",
-    "4", "RCL 02", "-", "RCL 01", "X<Y?", "GTO 28",
-    "X<>Y", "STO- 01",
-    "1", "STO+ 02",
-    "GTO 27",
-    "LBL 28",
-    "2", "STO 00",
-    "RCL 02", "1", "+", "RCL 01", "+", "XEQ 26",
-    "RCL 02", "XEQ 26",
-    "0", "STO 02", "121", "STO 03",                                           # R K R
-    "LBL 29",
-    "RCL IND 03", "X≠0?", "GTO 30",
-    "6", "RCL 02", "1", "-", "ABS", "2", "×", "-", "STO IND 03",
-    "1", "STO+ 02",
-    "LBL 30",
-    "1", "STO+ 03", "RCL 03", "129", "X≠Y?", "GTO 29",
-    "0", "STO 04", "121", "STO 03",
-    "LBL 31",
-    "RCL 04", "10", "×", "RCL IND 03", "+", "STO 04",
-    "1", "STO+ 03", "RCL 03", "129", "X≠Y?", "GTO 31",
-    'GTO "ChSETB"',
-    "LBL 26",                         # put piece R00 on the X-th empty square of rank 1
-    "STO 13", "121", "STO 03",
-    "LBL 32",
-    "RCL IND 03", "X≠0?", "GTO 33",
-    "RCL 13", "X=0?", "GTO 34",
-    "1", "STO- 13",
-    "LBL 33",
-    "1", "STO+ 03",
-    "GTO 32",
-    "LBL 34",
-    "RCL 00", "STO IND 03",
-    "RTN",
-    "LBL 24",                         # random position
-    "TIME", "SEED",
-    "RAN", "960", "×", "IP", "STO 35",
-    "RTN",
     "END",
 )
 
@@ -563,7 +511,7 @@ gen = P(
     "LBL 52",
     "FC? 01", "XEQ 47",
     "GTO 56",
-    # castling (Chess960 rules; standard chess is the special case K e1, R a1/h1).
+    # castling (general rules: king and rook start squares in R37/R58/R36).
     # Encoded as "king takes own rook": from = king square, to = rook square.
     "LBL 60",
     "RCL 05", "1.5", "×", "2.5", "X<>Y", "-", "STO 39",       # king-side bit (1 or 4)

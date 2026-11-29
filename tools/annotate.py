@@ -199,8 +199,7 @@ HEADER = [
     "' Board: R100-R219 (10x12 mailbox, a1 = R121, h8 = R198); piece = side*(type + k/100)",
     "'   type P1 N2 B3 R4 Q5 K6, k = piece-list slot (R1081-R1112), off-board = 0.5",
     "' Node records R220-R355, move lists R360-R999, centre table R1001-R1078,",
-    "' coordinate glyphs R1141-R1158, panel glyphs R1160-R1195, clocks R1196-R1198,",
-    "' Chess960 number entry R1199-R1200.",
+    "' coordinate glyphs R1141-R1158, panel glyphs R1160-R1195, clocks R1196-R1198.",
     "' Strings with picture data use [xHH] for byte HH. Load CHESS.raw rather than this text.",
     "",
 ]
