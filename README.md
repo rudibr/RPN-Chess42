@@ -14,7 +14,7 @@ It needs a DM42 because of the GrMod graphics mode, so it won't run on an origin
 
 ## Requirements
 
-- About 35 KB of free memory: roughly 15.6 KB of program and 1,113 registers. Use MEM (in the CATALOG menu) to check what's free.
+- About 33 KB of free memory: roughly 13.8 KB of program and 1,113 registers. Use MEM (in the CATALOG menu) to check what's free.
 - Uses registers R00–R1112 (SIZE 1113, set automatically) and flags 01–08, so save anything you need there first.
 
 ## Installation

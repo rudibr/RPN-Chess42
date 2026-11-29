@@ -1780,10 +1780,10 @@
 1771 RTN
 1772 END
 
-0000 { 12261-Byte Prgm }
+0000 { 10391-Byte Prgm }
 0001 LBL "CHCON"               'graphical UI: continue game
 0002 FS?C 07                   'flag: first run: build tables
-0003 XEQ 66                    '-> build glyph tables, reset clocks
+0003 XEQ 67                    '-> build glyph tables, reset clocks
 0004 GTO 39                    '-> calculator's turn?
 0005 LBL 15                    'redraw screen, then wait for key
 0006 3
@@ -2112,2280 +2112,1888 @@
 0329 110
 0330 +
 0331 STO 39                    'temp square
-0332 XEQ 55                    '-> square R39 -> row R51, col R52 (flipped for Black)
+0332 XEQ 56                    '-> square R39 -> row R51, col R52 (flipped for Black)
 0333 RCL IND 39
 0334 ABS
 0335 IP
 0336 RCL IND 39
 0337 SIGN
 0338 ×
-0339 6
-0340 +
-0341 2
-0342 ×
-0343 RCL 84                    'draw loop: rank
-0344 RCL 85                    'draw loop: file
-0345 +
-0346 2
-0347 MOD
-0348 1
-0349 X<>Y
-0350 -
-0351 +
-0352 STO 13                    'temp / sprite code / capture key
-0353 12
-0354 X≠Y?
-0355 XEQ 67                    '-> draw sprite R13
-0356 RCL 84                    'draw loop: rank
-0357 RCL 85                    'draw loop: file
-0358 +
-0359 2
-0360 MOD
-0361 X≠0?
-0362 GTO 47                    '-> next file
-0363 RCL 85                    'draw loop: file
-0364 4.5
-0365 RCL 32                    'your colour (+1 White, -1 Black)
-0366 3.5
-0367 ×
-0368 -
-0369 X≠Y?
-0370 XEQ 96                    '-> sprite: top-left corner dots
-0371 RCL 84                    'draw loop: rank
-0372 4.5
-0373 RCL 32                    'your colour (+1 White, -1 Black)
-0374 3.5
-0375 ×
-0376 -
-0377 X≠Y?
-0378 XEQ 97                    '-> sprite: bottom-right corner dots
-0379 LBL 47                    'next file
-0380 1
-0381 STO+ 85                   'draw loop: file
-0382 RCL 85                    'draw loop: file
-0383 9
-0384 X≠Y?
-0385 GTO 46                    '-> board: file loop
-0386 1
-0387 STO+ 84                   'draw loop: rank
-0388 RCL 84                    'draw loop: rank
-0389 9
-0390 X≠Y?
-0391 GTO 45                    '-> board: rank loop
-0392 RCL 54                    'last move (for marks/panel)
-0393 X=0?
-0394 GTO 48                    '-> cursor frame
-0395 1000
-0396 ÷
-0397 IP
-0398 STO 39                    'temp square
-0399 XEQ 55                    '-> square R39 -> row R51, col R52 (flipped for Black)
-0400 27
-0401 STO 13                    'temp / sprite code / capture key
-0402 XEQ 67                    '-> draw sprite R13
-0403 RCL 54                    'last move (for marks/panel)
-0404 1000
-0405 MOD
-0406 STO 39                    'temp square
-0407 XEQ 55                    '-> square R39 -> row R51, col R52 (flipped for Black)
-0408 27
-0409 STO 13                    'temp / sprite code / capture key
-0410 XEQ 67                    '-> draw sprite R13
-0411 LBL 48                    'cursor frame
-0412 RCL 83                    'UI cursor square
-0413 STO 39                    'temp square
-0414 XEQ 55                    '-> square R39 -> row R51, col R52 (flipped for Black)
-0415 26
-0416 STO 13                    'temp / sprite code / capture key
-0417 XEQ 67                    '-> draw sprite R13
-0418 RCL 49                    'UI stage (0 pick piece, 1 pick target)
-0419 X=0?
-0420 GTO 49                    '-> line beside the board
-0421 RCL 50                    'UI selected piece square
-0422 STO 39                    'temp square
-0423 XEQ 55                    '-> square R39 -> row R51, col R52 (flipped for Black)
-0424 28
-0425 STO 13                    'temp / sprite code / capture key
-0426 XEQ 67                    '-> draw sprite R13
-0427 LBL 49                    'line beside the board
-0428 CLA
-0429 ├"[xFF]"
-0430 1
-0431 STO 51                    'draw row (y)
-0432 LBL 50                    'next 8 pixels of the line
-0433 RCL 51                    'draw row (y)
-0434 241
-0435 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0436 8
-0437 STO+ 51                   'draw row (y)
-0438 RCL 51                    'draw row (y)
-0439 240
-0440 X>Y?
-0441 GTO 50                    '-> next 8 pixels of the line
-0442 1
-0443 STO 84                    'draw loop: rank
-0444 LBL 51                    'coordinates in the edge squares
-0445 RCL 84                    'draw loop: rank
-0446 4.5
-0447 -
-0448 RCL 32                    'your colour (+1 White, -1 Black)
-0449 ×
-0450 4.5
-0451 +
-0452 STO 85                    'draw loop: file
-0453 CLA
-0454 RCL 85                    'draw loop: file
-0455 1040
-0456 +
-0457 STO 39                    'temp square
-0458 ARCL IND 39
-0459 241
-0460 RCL 84                    'draw loop: rank
-0461 30
-0462 ×
-0463 -
-0464 1
-0465 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0466 CLA
-0467 RCL 85                    'draw loop: file
-0468 1032
-0469 +
-0470 STO 39                    'temp square
-0471 ARCL IND 39
-0472 234
-0473 RCL 84                    'draw loop: rank
-0474 30
-0475 ×
-0476 4
-0477 -
-0478 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0479 1
-0480 STO+ 84                   'draw loop: rank
-0481 RCL 84                    'draw loop: rank
-0482 9
-0483 X≠Y?
-0484 GTO 51                    '-> coordinates in the edge squares
-0485 "[x00][x00][x0F][x0F]00[xC0][xC0]00[x0F][x0F][x00][x00][xC0]"
-0486 ├"[xC0]000000[xC0][xC0][x00][x00][xF0][xF0][x00]"
-0487 ├"[x00][x00][x00][x00][x00][xF0][xF0][x00][x00][x00][x00][x00][x00]"
-0488 3
-0489 244
-0490 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0491 "[x0C][x0C][x00][x00][x00][x00]"
-0492 3
-0493 286
-0494 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0495 "[x00][x00][x00][x00][x00][x00]??[x00][x00][x00][x00][x00][x00][x0F]"
-0496 ├"[x0F]000000[x0F][x0F][x00][x00][x0F][x0F]0"
-0497 ├"000[x0C][x0C]??[x00][x00][x00][x00][x00][x00]"
-0498 11
-0499 244
-0500 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0501 "[x0C][x0C][x00][x00][x00][x00]"
-0502 11
-0503 286
-0504 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0505 RCL 32                    'your colour (+1 White, -1 Black)
-0506 X>0?
-0507 XEQ 53                    '-> text: White
-0508 RCL 32                    'your colour (+1 White, -1 Black)
-0509 X<0?
-0510 XEQ 54                    '-> text: Black
-0511 "[x00][x00][xFF][xFF][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][xC0]"
-0512 ├"[xC0]000000[xC0][xC0][x00][x00][xF0][xF0][x00]"
-0513 ├"[x00][x00][x00][x00][x00][xF0][xF0][x00][x00][xC0][xC0]00"
-0514 24
-0515 244
-0516 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0517 "0000[xC0][xC0][x00][x00][x00][x00][x03][x03][xFF][xFF][x00]"
-0518 ├"[x00][x00][x00]"
-0519 24
-0520 286
-0521 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0522 "[x00][x00]??00000000[x00][x00][x0F]"
-0523 ├"[x0F]333333[x03][x03][x00][x00][x03][x03][x0C]"
-0524 ├"[x0C]00[x0C][x0C][x03][x03][x00][x00][x0F][x0F]33"
-0525 32
-0526 244
-0527 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0528 "3333[x03][x03][x00][x00][x00][x00]00??0"
-0529 ├"0[x00][x00]"
-0530 32
-0531 286
-0532 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0533 24
-0534 STO 51                    'draw row (y)
-0535 316
-0536 STO 52                    'draw column (x)
-0537 RCL 33                    'level (search depth)
-0538 4
-0539 ×
-0540 1077
-0541 +
-0542 XEQ 57
-0543 RCL 53                    'UI status message number
-0544 1
-0545 X=Y?
-0546 XEQ 58                    '-> status text "Your move"
-0547 RCL 53                    'UI status message number
-0548 2
-0549 X=Y?
-0550 XEQ 59                    '-> status text "Thinking..."
-0551 RCL 53                    'UI status message number
-0552 3
-0553 X=Y?
-0554 XEQ 60                    '-> status text "Illegal move"
-0555 RCL 53                    'UI status message number
-0556 4
-0557 X=Y?
-0558 XEQ 61                    '-> status text "Check!"
-0559 RCL 53                    'UI status message number
-0560 5
-0561 X=Y?
-0562 XEQ 62                    '-> status text "Mate: I win"
-0563 RCL 53                    'UI status message number
-0564 6
-0565 X=Y?
-0566 XEQ 63                    '-> status text "Mate: you win"
-0567 RCL 53                    'UI status message number
-0568 7
-0569 X=Y?
-0570 XEQ 64                    '-> status text "Stalemate"
-0571 RCL 53                    'UI status message number
-0572 8
-0573 X=Y?
-0574 XEQ 65                    '-> status text "Wrong piece"
-0575 "[x00][x00][xFF][xFF][x0C][x0C][xF0][xF0][x0C][x0C][xFF][xFF][x00][x00][xC0]"
-0576 ├"[xC0]000000[xC0][xC0][x00][x00][xF0][xF0][x00]"
-0577 ├"[x00][x00][x00][x00][x00][xF0][xF0][x00][x00][xC0][xC0]00"
-0578 66
-0579 244
-0580 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0581 "0000[xC0][xC0][x00][x00][x00][x00][x00][x00][x0C][x0C][x00]"
-0582 ├"[x00][x00][x00]"
-0583 66
-0584 286
-0585 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0586 "[x00][x00]??[x00][x00][x00][x00][x00][x00]??[x00][x00][x0F]"
-0587 ├"[x0F]000000[x0F][x0F][x00][x00][x03][x03][x0C]"
-0588 ├"[x0C]00[x0C][x0C][x03][x03][x00][x00][x0F][x0F]33"
-0589 74
-0590 244
-0591 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0592 "3333[x03][x03][x00][x00][x00][x00][x00][x00][x0C][x0C][x00]"
-0593 ├"[x00][x00][x00]"
-0594 74
-0595 286
-0596 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0597 66
-0598 STO 51                    'draw row (y)
-0599 316
-0600 STO 52                    'draw column (x)
-0601 RCL 49                    'UI stage (0 pick piece, 1 pick target)
-0602 X=0?
-0603 GTO 52                    '-> panel: cursor square
-0604 RCL 50                    'UI selected piece square
-0605 XEQ 56
-0606 "[x00][x00][xC0][xC0][xC0][xC0][xC0][xC0][xC0][xC0][xC0][xC0]"
-0607 66
-0608 340
-0609 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0610 12
-0611 STO+ 52                   'draw column (x)
-0612 LBL 52                    'panel: cursor square
-0613 RCL 83                    'UI cursor square
-0614 XEQ 56
-0615 "[x00][x00]<<[xC3][xC3][xC3][xC3][xC3][xC3]<<[x00][x00][x00]"
-0616 ├"[x00][x00][x00][xC0][xC0]00[x0F][x0F][x00][x00][x0C][x0C][x03]"
-0617 ├"[x03][x03][x03][xC3][xC3]<<[x00][x00][x00][x00][x00][x00]"
-0618 87
-0619 244
-0620 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0621 CLA
-0622 ├"[xC0][xC0]00[x0F][x0F][x00][x00][xC0][xC0]00[x0C][x0C]"
-0623 ├"[xFF][xFF][x00][x00][x00][x00][x00][x00][x00][x00][xC0][xC0]00"
-0624 ├"[x0F][x0F][x00][x00][xF0][xF0][xCC][xCC][xC3][xC3][xC3][xC3][x00][x00]"
-0625 87
-0626 286
-0627 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0628 "[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][xF0]"
-0629 ├"[xF0]00[xC0][xC0]00[xC0][xC0][x00][x00][xC0][xC0]0"
-0630 ├"00000[xC0][xC0][x00][x00][xF0][xF0][x00][x00]"
-0631 87
-0632 328
-0633 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0634 "[x00][x00][x00][x00][xF0][xF0][x00][x00][xC0][xC0]00000"
-0635 ├"0[xC0][xC0]"
-0636 87
-0637 370
-0638 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0639 "[x00][x00][x0F][x0F]000000[x0F][x0F][x00][x00]<"
-0640 ├"<[x03][x03][x00][x00][x00][x00][x00][x00][x00][x00]00<"
-0641 ├"<330000[x00][x00]<<[x03][x03]"
-0642 95
-0643 244
-0644 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0645 "[x00][x00][x00][x00][x00][x00][x00][x00][x03][x03][x03][x03][x03][x03]?"
-0646 ├"?[x03][x03][x00][x00]<<[x03][x03][x00][x00][x00][x00][x00]"
-0647 ├"[x00][x00][x00][x0F][x0F]000000[x0F][x0F]"
-0648 95
-0649 286
-0650 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0651 "[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]?"
-0652 ├"?[x00][x00][x03][x03][x00][x00]??[x00][x00][x0F][x0F]0"
-0653 ├"00000[x0F][x0F][x00][x00][x03][x03][x0C][x0C]"
-0654 95
-0655 328
-0656 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0657 "00[x0C][x0C][x03][x03][x00][x00][x0F][x0F]33333"
-0658 ├"3[x03][x03]"
-0659 95
-0660 370
-0661 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0662 "[x00][x00][xFF][xFF][xC3][xC3][xC3][xC3][xC3][xC3][x03][x03][x00][x00][xFF]"
-0663 ├"[xFF][x0C][x0C]00[xC0][xC0][xFF][xFF][x00][x00][x03][x03][x03]"
-0664 ├"[x03][xFF][xFF][x03][x03][x03][x03][x00][x00][xFF][xFF][xC3][xC3]"
-0665 108
-0666 244
-0667 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0668 CLA
-0669 ├"[xC3][xC3][xC3][xC3][x03][x03][x00][x00][xFF][xFF][xC3][xC3][xC3][xC3]"
-0670 ├"[xC3][xC3]<<[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]"
-0671 ├"[x00][x00][x00][x00][xC0][xC0]000000[x00][x00]"
-0672 108
-0673 286
-0674 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0675 "[x00][x00][xC0][xC0]000000[xC0][xC0][x00][x00][x00]"
-0676 ├"[x00][x03][x03][xFF][xFF][x00][x00][x00][x00][x00][x00][xC0][xC0]0"
-0677 ├"00000[xC0][xC0][x00][x00][xC0][xC0]00"
-0678 108
-0679 328
-0680 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0681 "0000[x00][x00][x00][x00]00[xFF][xFF]00[x00]"
-0682 ├"[x00][x00][x00]"
-0683 108
-0684 370
-0685 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0686 "[x00][x00]??00000000[x00][x00]?"
-0687 ├"?[x00][x00][x00][x00][x00][x00]??[x00][x00][x00][x00][x00]"
-0688 ├"[x00]??[x00][x00][x00][x00][x00][x00]??00"
-0689 116
-0690 244
-0691 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0692 "000000[x00][x00]??[x00][x00][x03][x03][x0C]"
-0693 ├"[x0C]00[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]"
-0694 ├"[x00][x00][x00]00333333[x0C][x0C]"
-0695 116
-0696 286
-0697 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0698 "[x00][x00][x0F][x0F]333333[x03][x03][x00][x00][x00]"
-0699 ├"[x00]00??00[x00][x00][x00][x00][x0F][x0F]3"
-0700 ├"33333[x03][x03][x00][x00][x0F][x0F]00"
-0701 116
-0702 328
-0703 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0704 "0000[x0C][x0C][x00][x00][x00][x00][x0F][x0F]000"
-0705 ├"0[x0C][x0C]"
-0706 116
-0707 370
-0708 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0709 "[x00][x00][xC0][xC0]00[x0C][x0C][x03][x03][x00][x00][x00][x00][xC0]"
-0710 ├"[xC0][xC0][xC0][xC0][xC0][xC0][xC0][xC0][xC0][x00][x00][x00][x00][x00]"
-0711 ├"[x00][x00][x00][x00][x00][x00][x00][x00][x00][xC0][xC0]00"
-0712 129
-0713 244
-0714 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0715 "0000[x00][x00][x00][x00][x00][x00][x03][x03][xFF][xFF][x00]"
-0716 ├"[x00][x00][x00][x00][x00][xC0][xC0]000000[xC0]"
-0717 ├"[xC0][x00][x00][x00][x00]000000[xC0][xC0]"
-0718 129
-0719 286
-0720 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0721 "[x00][x00][xF0][xF0][xC0][xC0]0000[xC0][xC0]"
-0722 129
-0723 328
-0724 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0725 "[x00][x00][x00][x00][x03][x03][x0C][x0C]00[x00][x00][x00][x00][x00]"
-0726 ├"[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]"
-0727 ├"[x00][x00][x00][x00][x00][x00][x00][x00][x00][x0F][x0F]00"
-0728 137
-0729 244
-0730 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0731 "0000[x0C][x0C][x00][x00][x00][x00]00??0"
-0732 ├"0[x00][x00][x00][x00][x0F][x0F]333333[x03]"
-0733 ├"[x03][x00][x00][x0C][x0C]333333??"
-0734 137
-0735 286
-0736 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0737 "[x00][x00]??[x00][x00][x00][x00][x00][x00][x00][x00]"
-0738 137
-0739 328
-0740 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0741 "[x00][x00][xC0][xC0][xC0][xC0][xFC][xFC][xC0][xC0][xC0][xC0][x00][x00][x00]"
-0742 ├"[x00][x00][x00][xC0][xC0]00[x0F][x0F][x00][x00][xC0][xC0][xC0]"
-0743 ├"[xC0][xC0][xC0][xC0][xC0][xC0][xC0][x00][x00][x00][x00][x00][x00]"
-0744 150
-0745 244
-0746 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0747 "[x00][x00][x00][x00][x00][x00][x00][x00][xC0][xC0]00000"
-0748 ├"0[x00][x00][x00][x00][xF0][xF0][x00][x00][x00][x00][x00][x00][xF0]"
-0749 ├"[xF0][x00][x00][x00][x00]000000[xC0][xC0]"
-0750 150
-0751 286
-0752 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0753 "[x00][x00][xF0][xF0]000000[xC0][xC0][x00][x00][x00]"
-0754 ├"[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][xC0][xC0]0"
-0755 ├"00000[x00][x00][x00][x00][x00][x00]00"
-0756 150
-0757 328
-0758 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0759 CLA
-0760 ├"[xF3][xF3][x00][x00][x00][x00][x00][x00][xC0][xC0]0000"
-0761 ├"[xC0][xC0][xFF][xFF][x00][x00][xC0][xC0]000000"
-0762 ├"[xC0][xC0]"
-0763 150
-0764 370
-0765 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0766 "[x00][x00][x00][x00][x00][x00][x0F][x0F][x00][x00][x00][x00][x00][x00]<"
-0767 ├"<[x03][x03][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]"
-0768 ├"[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]"
-0769 158
-0770 244
-0771 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0772 "[x00][x00][x00][x00][x00][x00][x00][x00]0033333"
-0773 ├"3[x0C][x0C][x00][x00][x0F][x0F]00[x0F][x0F]00[x0F]"
-0774 ├"[x0F][x00][x00][x0C][x0C]333333??"
-0775 158
-0776 286
-0777 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0778 "[x00][x00]??[x03][x03][x03][x03][x03][x03][x00][x00][x00][x00][x00]"
-0779 ├"[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]003"
-0780 ├"33333[x0C][x0C][x00][x00][x00][x00]00"
-0781 158
-0782 328
-0783 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0784 "??00[x00][x00][x00][x00][x0F][x0F]00000"
-0785 ├"0??[x00][x00][x0F][x0F]333333[x03]"
-0786 ├"[x03]"
-0787 158
-0788 370
-0789 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0790 "[x00][x00][xFC][xFC][x03][x03][xC3][xC3]33[xFC][xFC][x00][x00][x00]"
-0791 ├"[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][xF0][xF0]0"
-0792 ├"00000[xC0][xC0][x00][x00][x00][x00][x03][x03]"
-0793 171
-0794 244
-0795 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0796 CLA
-0797 ├"[xFF][xFF][x00][x00][x00][x00][x00][x00][x00][x00]0000"
-0798 ├"00[xC0][xC0][x00][x00][xF0][xF0][x00][x00][x00][x00][x00][x00]"
-0799 ├"[xF0][xF0][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]"
-0800 171
-0801 286
-0802 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0803 "[x00][x00][xC0][xC0][xFC][xFC][xC3][xC3][x03][x03][x0C][x0C][x00][x00][xC0]"
-0804 ├"[xC0]000000[xC0][xC0][x00][x00][xF0][xF0][xC0]"
-0805 ├"[xC0]0000[xC0][xC0][x00][x00][x00][x00][x00][x00]"
-0806 171
-0807 328
-0808 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0809 "[x00][x00][x00][x00][x00][x00][x00][x00][xF0][xF0]00[xC0][xC0]0"
-0810 ├"0[xC0][xC0][x00][x00][xC0][xC0]000000[xC0]"
-0811 ├"[xC0]"
-0812 171
-0813 370
-0814 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0815 "[x00][x00][x0F][x0F]330000[x0F][x0F][x00][x00][x00]"
-0816 ├"[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]??[x03]"
-0817 ├"[x03][x03][x03][x03][x03][x00][x00][x00][x00][x00][x00]00"
-0818 179
-0819 244
-0820 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0821 "??00[x00][x00][x00][x00][x0C][x0C]33333"
-0822 ├"3??[x00][x00][x00][x00]333333[x0F]"
-0823 ├"[x0F][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]"
-0824 179
-0825 286
-0826 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0827 "[x00][x00][x00][x00]??[x00][x00][x00][x00][x00][x00][x00][x00][x0F]"
-0828 ├"[x0F]000000[x0F][x0F][x00][x00]??[x00]"
-0829 ├"[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]"
-0830 179
-0831 328
-0832 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0833 "[x00][x00][x00][x00][x00][x00][x00][x00]??[x00][x00][x03][x03][x00]"
-0834 ├"[x00]??[x00][x00][x0F][x0F]333333[x03]"
-0835 ├"[x03]"
-0836 179
-0837 370
-0838 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0839 "[x00][x00][x00][x00][x0C][x0C][xFF][xFF][x00][x00][x00][x00][x00][x00][x00]"
-0840 ├"[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x03]"
-0841 ├"[x03][xFF][xFF][x00][x00][x00][x00][x00][x00][xC0][xC0]00"
-0842 192
-0843 244
-0844 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0845 "0000[xC0][xC0][x00][x00][xF0][xF0][x00][x00][x00][x00][x00]"
-0846 ├"[x00][xF0][xF0][x00][x00][xC0][xC0]000000[xC0]"
-0847 ├"[xC0][x00][x00][x00][x00][x03][x03][xFF][xFF][x00][x00][x00][x00]"
-0848 192
-0849 286
-0850 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0851 "[x00][x00][x00][x00]00??00[x00][x00][x00][x00][x00]"
-0852 ├"[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]0"
-0853 ├"0??00[x00][x00][x00][x00][x0F][x0F]33"
-0854 200
-0855 244
-0856 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0857 "3333[x03][x03][x00][x00][x03][x03][x0C][x0C]00[x0C]"
-0858 ├"[x0C][x03][x03][x00][x00][x0F][x0F]333333[x03]"
-0859 ├"[x03][x00][x00][x00][x00]00??00[x00][x00]"
-0860 200
-0861 286
-0862 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0863 "[x00][x00][xFF][xFF][xC3][xC3][xC3][xC3][xC3][xC3][x03][x03][x00][x00][x0F]"
-0864 ├"[x0F]00[xC0][xC0]00[x0F][x0F][x00][x00][x00][x00][x03]"
-0865 ├"[x03][xFF][xFF][x03][x03][x00][x00][x00][x00][x03][x03][x03][x03]"
-0866 213
-0867 244
-0868 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0869 CLA
-0870 ├"[xFF][xFF][x03][x03][x03][x03][x00][x00][x00][x00][x00][x00][x00][x00]"
-0871 ├"[x00][x00][x00][x00][x00][x00][xC0][xC0]000000"
-0872 ├"[xF0][xF0][x00][x00][xF0][xF0][x00][x00][x00][x00][x00][x00][xF0][xF0]"
-0873 213
-0874 286
-0875 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0876 "[x00][x00][x00][x00]00[xF3][xF3][x00][x00][x00][x00][x00][x00]0"
-0877 ├"0[xFF][xFF]00[x00][x00][x00][x00]"
-0878 213
-0879 328
-0880 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0881 "[x00][x00]??00000000[x00][x00]<"
-0882 ├"<[x03][x03][x00][x00][x03][x03]<<[x00][x00][x00][x00]0"
-0883 ├"0??00[x00][x00][x00][x00][x00][x00][x00][x00]"
-0884 221
-0885 244
-0886 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0887 "??[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]"
-0888 ├"[x00][x00][x00][x00][x00][x00][x00][x03][x03][x03][x03][x03][x03]?"
-0889 ├"?[x00][x00][x0F][x0F]0000[x0C][x0C]??"
-0890 221
-0891 286
-0892 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0893 "[x00][x00][x00][x00]00??00[x00][x00][x00][x00][x00]"
-0894 ├"[x00][x0F][x0F]0000[x0C][x0C]"
-0895 221
-0896 328
-0897 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0898 RTN
-0899 LBL 53                    'text: White
-0900 "[x00][x00][xFF][xFF][x00][x00][xC0][xC0][x00][x00][xFF][xFF][x00][x00][xFF]"
-0901 ├"[xFF][xC0][xC0]0000[xC0][xC0][x00][x00][x00][x00]0"
-0902 ├"0[xF3][xF3][x00][x00][x00][x00][x00][x00]00[xFF][xFF]"
-0903 3
-0904 304
-0905 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0906 "00[x00][x00][x00][x00][x00][x00][xC0][xC0]00000"
-0907 ├"0[xC0][xC0]"
-0908 3
-0909 346
-0910 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0911 "[x00][x00]??[x0C][x0C][x03][x03][x0C][x0C]??[x00][x00]?"
-0912 ├"?[x00][x00][x00][x00][x00][x00]??[x00][x00][x00][x00]0"
-0913 ├"0??00[x00][x00][x00][x00][x00][x00][x0F][x0F]"
-0914 11
-0915 304
-0916 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0917 "0000[x0C][x0C][x00][x00][x0F][x0F]33333"
-0918 ├"3[x03][x03]"
-0919 11
-0920 346
-0921 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0922 RTN
-0923 LBL 54                    'text: Black
-0924 "[x00][x00][xFF][xFF][xC3][xC3][xC3][xC3][xC3][xC3]<<[x00][x00][x00]"
-0925 ├"[x00][x03][x03][xFF][xFF][x00][x00][x00][x00][x00][x00][x00][x00]0"
-0926 ├"00000[xC0][xC0][x00][x00][xC0][xC0]00"
-0927 3
-0928 304
-0929 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0930 "0000[x00][x00][x00][x00][xFF][xFF][x00][x00][xC0][xC0]0"
-0931 ├"0[x00][x00]"
-0932 3
-0933 346
-0934 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0935 "[x00][x00]??000000[x0F][x0F][x00][x00][x00]"
-0936 ├"[x00]00??00[x00][x00][x00][x00][x0C][x0C]3"
-0937 ├"33333??[x00][x00][x0F][x0F]00"
-0938 11
-0939 304
-0940 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0941 "0000[x0C][x0C][x00][x00]??[x03][x03][x0C][x0C]0"
-0942 ├"0[x00][x00]"
-0943 11
-0944 346
-0945 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-0946 RTN
-0947 LBL 55                    'square R39 -> row R51, col R52 (flipped for Black)
-0948 RCL 39                    'temp square
-0949 10
-0950 ÷
-0951 IP
-0952 15.5
-0953 -
-0954 RCL 32                    'your colour (+1 White, -1 Black)
-0955 ×
-0956 4.5
-0957 +
-0958 30
-0959 ×
-0960 241
-0961 X<>Y
-0962 -
-0963 STO 51                    'draw row (y)
-0964 RCL 39                    'temp square
-0965 10
-0966 MOD
-0967 4.5
-0968 -
-0969 RCL 32                    'your colour (+1 White, -1 Black)
-0970 ×
-0971 4.5
-0972 +
-0973 30
-0974 ×
-0975 29
-0976 -
-0977 STO 52                    'draw column (x)
-0978 RTN
-0979 LBL 56
-0980 STO 04                    'temp
-0981 10
-0982 MOD
-0983 4
-0984 ×
-0985 1045
-0986 +
-0987 XEQ 57
-0988 RCL 04                    'temp
-0989 10
-0990 ÷
-0991 IP
-0992 4
-0993 ×
-0994 1033
-0995 +
-0996 LBL 57
-0997 STO 03                    'temp / pointer
-0998 CLA
-0999 ARCL IND 03
-1000 1
-1001 STO+ 03                   'temp / pointer
-1002 ARCL IND 03
-1003 RCL 51                    'draw row (y)
-1004 RCL 52                    'draw column (x)
-1005 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1006 1
-1007 STO+ 03                   'temp / pointer
-1008 CLA
-1009 ARCL IND 03
-1010 1
-1011 STO+ 03                   'temp / pointer
-1012 ARCL IND 03
-1013 RCL 51                    'draw row (y)
-1014 8
-1015 +
-1016 RCL 52                    'draw column (x)
-1017 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1018 12
-1019 STO+ 52                   'draw column (x)
-1020 RTN
-1021 LBL 58                    'status text "Your move"
-1022 "[x00][x00][x0F][x0F]00[xC0][xC0]00[x0F][x0F][x00][x00][xC0]"
-1023 ├"[xC0]000000[xC0][xC0][x00][x00][xF0][xF0][x00]"
-1024 ├"[x00][x00][x00][x00][x00][xF0][xF0][x00][x00][xF0][xF0][xC0][xC0]"
-1025 45
-1026 244
-1027 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1028 "0000[xC0][xC0][x00][x00][x00][x00][x00][x00][x00][x00][x00]"
-1029 ├"[x00][x00][x00][x00][x00][xF0][xF0]00[xC0][xC0]00[xC0]"
-1030 ├"[xC0][x00][x00][xC0][xC0]000000[xC0][xC0]"
-1031 45
-1032 286
-1033 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1034 "[x00][x00][xF0][xF0][x00][x00][x00][x00][x00][x00][xF0][xF0][x00][x00][xC0]"
-1035 ├"[xC0]000000[xC0][xC0]"
-1036 45
-1037 328
-1038 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1039 "[x00][x00][x00][x00][x00][x00]??[x00][x00][x00][x00][x00][x00][x0F]"
-1040 ├"[x0F]000000[x0F][x0F][x00][x00][x0F][x0F]0"
-1041 ├"000[x0C][x0C]??[x00][x00]??[x00][x00]"
-1042 53
-1043 244
-1044 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1045 "[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]"
-1046 ├"[x00][x00][x00][x00][x00]??[x00][x00][x03][x03][x00][x00]?"
-1047 ├"?[x00][x00][x0F][x0F]000000[x0F][x0F]"
-1048 53
-1049 286
-1050 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1051 "[x00][x00][x03][x03][x0C][x0C]00[x0C][x0C][x03][x03][x00][x00][x0F]"
-1052 ├"[x0F]333333[x03][x03]"
-1053 53
-1054 328
-1055 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1056 RTN
-1057 LBL 59                    'status text "Thinking..."
-1058 "[x00][x00][x03][x03][x03][x03][xFF][xFF][x03][x03][x03][x03][x00][x00][xFF]"
-1059 ├"[xFF][xC0][xC0]0000[xC0][xC0][x00][x00][x00][x00]0"
-1060 ├"0[xF3][xF3][x00][x00][x00][x00][x00][x00][xF0][xF0][xC0][xC0]"
-1061 45
-1062 244
-1063 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1064 "0000[xC0][xC0][x00][x00][xFF][xFF][x00][x00][xC0][xC0]0"
-1065 ├"0[x00][x00][x00][x00][x00][x00]00[xF3][xF3][x00][x00][x00]"
-1066 ├"[x00][x00][x00][xF0][xF0][xC0][xC0]0000[xC0][xC0]"
-1067 45
-1068 286
-1069 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1070 "[x00][x00][xF0][xF0][x0C][x0C][x0C][x0C][x0C][x0C][xFC][xFC][x00][x00][x00]"
-1071 ├"[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]"
-1072 ├"[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]"
-1073 45
-1074 328
-1075 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1076 "[x00][x00][x00][x00][x00][x00]"
-1077 45
-1078 370
-1079 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1080 "[x00][x00][x00][x00][x00][x00]??[x00][x00][x00][x00][x00][x00]?"
-1081 ├"?[x00][x00][x00][x00][x00][x00]??[x00][x00][x00][x00]0"
-1082 ├"0??00[x00][x00][x00][x00]??[x00][x00]"
-1083 53
-1084 244
-1085 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1086 "[x00][x00][x00][x00]??[x00][x00]??[x03][x03][x0C][x0C]0"
-1087 ├"0[x00][x00][x00][x00][x00][x00]00??00[x00]"
-1088 ├"[x00][x00][x00]??[x00][x00][x00][x00][x00][x00]??"
-1089 53
-1090 286
-1091 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1092 "[x00][x00][x00][x00]333333[x0F][x0F][x00][x00][x00]"
-1093 ├"[x00][x00][x00]00[x00][x00][x00][x00][x00][x00][x00][x00][x00]"
-1094 ├"[x00]00[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]"
-1095 53
-1096 328
-1097 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1098 "00[x00][x00][x00][x00]"
-1099 53
-1100 370
-1101 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1102 RTN
-1103 LBL 60                    'status text "Illegal move"
-1104 "[x00][x00][x00][x00][x03][x03][xFF][xFF][x03][x03][x00][x00][x00][x00][x00]"
-1105 ├"[x00][x03][x03][xFF][xFF][x00][x00][x00][x00][x00][x00][x00][x00][x03]"
-1106 ├"[x03][xFF][xFF][x00][x00][x00][x00][x00][x00][xC0][xC0]00"
-1107 45
-1108 244
-1109 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1110 "0000[xC0][xC0][x00][x00][xF0][xF0][x0C][x0C][x0C][x0C][x0C]"
-1111 ├"[x0C][xFC][xFC][x00][x00][x00][x00]000000[xC0]"
-1112 ├"[xC0][x00][x00][x00][x00][x03][x03][xFF][xFF][x00][x00][x00][x00]"
-1113 45
-1114 286
-1115 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1116 "[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][xF0]"
-1117 ├"[xF0]00[xC0][xC0]00[xC0][xC0][x00][x00][xC0][xC0]0"
-1118 ├"00000[xC0][xC0][x00][x00][xF0][xF0][x00][x00]"
-1119 45
-1120 328
-1121 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1122 "[x00][x00][x00][x00][xF0][xF0][x00][x00][xC0][xC0]00000"
-1123 ├"0[xC0][xC0]"
-1124 45
-1125 370
-1126 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1127 "[x00][x00][x00][x00]00??00[x00][x00][x00][x00][x00]"
-1128 ├"[x00]00??00[x00][x00][x00][x00][x00][x00]0"
-1129 ├"0??00[x00][x00][x00][x00][x0F][x0F]33"
-1130 53
-1131 244
-1132 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1133 "3333[x03][x03][x00][x00][x00][x00]33333"
-1134 ├"3[x0F][x0F][x00][x00][x0C][x0C]333333?"
-1135 ├"?[x00][x00][x00][x00]00??00[x00][x00]"
-1136 53
-1137 286
-1138 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1139 "[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]?"
-1140 ├"?[x00][x00][x03][x03][x00][x00]??[x00][x00][x0F][x0F]0"
-1141 ├"00000[x0F][x0F][x00][x00][x03][x03][x0C][x0C]"
-1142 53
-1143 328
-1144 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1145 "00[x0C][x0C][x03][x03][x00][x00][x0F][x0F]33333"
-1146 ├"3[x03][x03]"
-1147 53
-1148 370
-1149 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1150 RTN
-1151 LBL 61                    'status text "Check!"
-1152 "[x00][x00][xFC][xFC][x03][x03][x03][x03][x03][x03][x0C][x0C][x00][x00][xFF]"
-1153 ├"[xFF][xC0][xC0]0000[xC0][xC0][x00][x00][xC0][xC0]0"
-1154 ├"00000[xC0][xC0][x00][x00][xC0][xC0]00"
-1155 45
-1156 244
-1157 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1158 "0000[x00][x00][x00][x00][xFF][xFF][x00][x00][xC0][xC0]0"
-1159 ├"0[x00][x00][x00][x00][x00][x00][x00][x00][xFF][xFF][x00][x00][x00]"
-1160 ├"[x00]"
-1161 45
-1162 286
-1163 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1164 "[x00][x00][x0F][x0F]000000[x0C][x0C][x00][x00]?"
-1165 ├"?[x00][x00][x00][x00][x00][x00]??[x00][x00][x0F][x0F]3"
-1166 ├"33333[x03][x03][x00][x00][x0F][x0F]00"
-1167 53
-1168 244
-1169 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1170 "0000[x0C][x0C][x00][x00]??[x03][x03][x0C][x0C]0"
-1171 ├"0[x00][x00][x00][x00][x00][x00][x00][x00]33[x00][x00][x00]"
-1172 ├"[x00]"
-1173 53
-1174 286
-1175 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1176 RTN
-1177 LBL 62                    'status text "Mate: I win"
-1178 "[x00][x00][xFF][xFF][x0C][x0C][xF0][xF0][x0C][x0C][xFF][xFF][x00][x00][x00]"
-1179 ├"[x00]000000[xC0][xC0][x00][x00]00[xFF]"
-1180 ├"[xFF]00[x00][x00][x00][x00][x00][x00][xC0][xC0]00"
-1181 45
-1182 244
-1183 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1184 "0000[xC0][xC0][x00][x00][x00][x00][x00][x00][x0C][x0C][x00]"
-1185 ├"[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]"
-1186 ├"[x00][x00][x00][x00][x00][x03][x03][xFF][xFF][x03][x03][x00][x00]"
-1187 45
-1188 286
-1189 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1190 "[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][xF0]"
-1191 ├"[xF0][x00][x00][x00][x00][x00][x00][xF0][xF0][x00][x00][x00][x00]0"
-1192 ├"0[xF3][xF3][x00][x00][x00][x00][x00][x00][xF0][xF0][xC0][xC0]"
-1193 45
-1194 328
-1195 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1196 "0000[xC0][xC0]"
-1197 45
-1198 370
-1199 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1200 "[x00][x00]??[x00][x00][x00][x00][x00][x00]??[x00][x00][x0C]"
-1201 ├"[x0C]333333??[x00][x00][x00][x00][x0F]"
-1202 ├"[x0F]0000[x0C][x0C][x00][x00][x0F][x0F]33"
-1203 53
-1204 244
-1205 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1206 "3333[x03][x03][x00][x00][x00][x00][x00][x00][x0C][x0C][x00]"
-1207 ├"[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]"
-1208 ├"[x00][x00][x00][x00][x00]00??00[x00][x00]"
-1209 53
-1210 286
-1211 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1212 "[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x0F]"
-1213 ├"[x0F]00[x0F][x0F]00[x0F][x0F][x00][x00][x00][x00]0"
-1214 ├"0??00[x00][x00][x00][x00]??[x00][x00]"
-1215 53
-1216 328
-1217 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1218 "[x00][x00][x00][x00]??"
-1219 53
-1220 370
-1221 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1222 RTN
-1223 LBL 63                    'status text "Mate: you win"
-1224 "[x00][x00][xFF][xFF][x0C][x0C][xF0][xF0][x0C][x0C][xFF][xFF][x00][x00][x00]"
-1225 ├"[x00]000000[xC0][xC0][x00][x00]00[xFF]"
-1226 ├"[xFF]00[x00][x00][x00][x00][x00][x00][xC0][xC0]00"
-1227 45
-1228 244
-1229 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1230 "0000[xC0][xC0][x00][x00][x00][x00][x00][x00][x0C][x0C][x00]"
-1231 ├"[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]"
-1232 ├"[x00][x00][x00][xF0][xF0][x00][x00][x00][x00][x00][x00][xF0][xF0]"
-1233 45
-1234 286
-1235 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1236 "[x00][x00][xC0][xC0]000000[xC0][xC0][x00][x00][xF0]"
-1237 ├"[xF0][x00][x00][x00][x00][x00][x00][xF0][xF0][x00][x00][x00][x00][x00]"
-1238 ├"[x00][x00][x00][x00][x00][x00][x00][x00][x00][xF0][xF0][x00][x00]"
-1239 45
-1240 328
-1241 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1242 "[x00][x00][x00][x00][xF0][xF0][x00][x00][x00][x00]00[xF3][xF3][x00]"
-1243 ├"[x00][x00][x00][x00][x00][xF0][xF0][xC0][xC0]0000[xC0]"
-1244 ├"[xC0]"
-1245 45
-1246 370
-1247 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1248 "[x00][x00]??[x00][x00][x00][x00][x00][x00]??[x00][x00][x0C]"
-1249 ├"[x0C]333333??[x00][x00][x00][x00][x0F]"
-1250 ├"[x0F]0000[x0C][x0C][x00][x00][x0F][x0F]33"
-1251 53
-1252 244
-1253 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1254 "3333[x03][x03][x00][x00][x00][x00][x00][x00][x0C][x0C][x00]"
-1255 ├"[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]"
-1256 ├"[x00][x00][x00][x00][x00]333333[x0F][x0F]"
-1257 53
-1258 286
-1259 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1260 "[x00][x00][x0F][x0F]000000[x0F][x0F][x00][x00][x0F]"
-1261 ├"[x0F]0000[x0C][x0C]??[x00][x00][x00][x00][x00]"
-1262 ├"[x00][x00][x00][x00][x00][x00][x00][x00][x00][x0F][x0F]00"
-1263 53
-1264 328
-1265 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1266 "[x0F][x0F]00[x0F][x0F][x00][x00][x00][x00]00??0"
-1267 ├"0[x00][x00][x00][x00]??[x00][x00][x00][x00][x00][x00]?"
-1268 ├"?"
-1269 53
-1270 370
-1271 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1272 RTN
-1273 LBL 64                    'status text "Stalemate"
-1274 "[x00][x00]<<[xC3][xC3][xC3][xC3][xC3][xC3][x03][x03][x00][x00]0"
-1275 ├"0[xFF][xFF]00[x00][x00][x00][x00][x00][x00][x00][x00]0"
-1276 ├"00000[xC0][xC0][x00][x00][x00][x00][x03][x03]"
-1277 45
-1278 244
-1279 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1280 CLA
-1281 ├"[xFF][xFF][x00][x00][x00][x00][x00][x00][xC0][xC0]0000"
-1282 ├"00[xC0][xC0][x00][x00][xF0][xF0]00[xC0][xC0]00"
-1283 ├"[xC0][xC0][x00][x00][x00][x00]000000[xC0][xC0]"
-1284 45
-1285 286
-1286 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1287 "[x00][x00]00[xFF][xFF]00[x00][x00][x00][x00][x00][x00][xC0]"
-1288 ├"[xC0]000000[xC0][xC0]"
-1289 45
-1290 328
-1291 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1292 "[x00][x00]00000000[x0F][x0F][x00][x00][x00]"
-1293 ├"[x00][x0F][x0F]0000[x0C][x0C][x00][x00][x0C][x0C]3"
-1294 ├"33333??[x00][x00][x00][x00]00"
-1295 53
-1296 244
-1297 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1298 "??00[x00][x00][x00][x00][x0F][x0F]33333"
-1299 ├"3[x03][x03][x00][x00]??[x00][x00][x03][x03][x00][x00]?"
-1300 ├"?[x00][x00][x0C][x0C]333333??"
-1301 53
-1302 286
-1303 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1304 "[x00][x00][x00][x00][x0F][x0F]0000[x0C][x0C][x00][x00][x0F]"
-1305 ├"[x0F]333333[x03][x03]"
-1306 53
-1307 328
-1308 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1309 RTN
-1310 LBL 65                    'status text "Wrong piece"
-1311 "[x00][x00][xFF][xFF][x00][x00][xC0][xC0][x00][x00][xFF][xFF][x00][x00][xF0]"
-1312 ├"[xF0][xC0][xC0]0000[xC0][xC0][x00][x00][xC0][xC0]0"
-1313 ├"00000[xC0][xC0][x00][x00][xF0][xF0][xC0][xC0]"
-1314 45
-1315 244
-1316 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1317 "0000[xC0][xC0][x00][x00][xF0][xF0][x0C][x0C][x0C][x0C][x0C]"
-1318 ├"[x0C][xFC][xFC][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]"
-1319 ├"[x00][x00][x00][xF0][xF0]000000[xC0][xC0]"
-1320 45
-1321 286
-1322 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1323 "[x00][x00][x00][x00]00[xF3][xF3][x00][x00][x00][x00][x00][x00][xC0]"
-1324 ├"[xC0]000000[xC0][xC0][x00][x00][xC0][xC0]0"
-1325 ├"00000[x00][x00][x00][x00][xC0][xC0]00"
-1326 45
-1327 328
-1328 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1329 "0000[xC0][xC0]"
-1330 45
-1331 370
-1332 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1333 "[x00][x00]??[x0C][x0C][x03][x03][x0C][x0C]??[x00][x00]?"
-1334 ├"?[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x0F][x0F]0"
-1335 ├"00000[x0F][x0F][x00][x00]??[x00][x00]"
-1336 53
-1337 244
-1338 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1339 "[x00][x00][x00][x00]??[x00][x00][x00][x00]33333"
-1340 ├"3[x0F][x0F][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]"
-1341 ├"[x00][x00][x00]??[x03][x03][x03][x03][x03][x03][x00][x00]"
-1342 53
-1343 286
-1344 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1345 "[x00][x00][x00][x00]00??00[x00][x00][x00][x00][x0F]"
-1346 ├"[x0F]333333[x03][x03][x00][x00][x0F][x0F]0"
-1347 ├"00000[x0C][x0C][x00][x00][x0F][x0F]33"
-1348 53
-1349 328
-1350 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1351 "3333[x03][x03]"
-1352 53
-1353 370
-1354 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1355 RTN
-1356 LBL 66                    'build glyph tables, reset clocks
-1357 1033
-1358 STO 03                    'temp / pointer
-1359 "[x00][x18]$<[x00]"
-1360 ASTO IND 03
-1361 1
-1362 STO+ 03                   'temp / pointer
-1363 "[x00]>$[x18][x00]"
-1364 ASTO IND 03
-1365 1
-1366 STO+ 03                   'temp / pointer
-1367 "[x00][x18]$$[x00]"
-1368 ASTO IND 03
-1369 1
-1370 STO+ 03                   'temp / pointer
-1371 "[x00][x18]$>[x00]"
-1372 ASTO IND 03
-1373 1
-1374 STO+ 03                   'temp / pointer
-1375 "[x00][x18],([x00]"
-1376 ASTO IND 03
-1377 1
-1378 STO+ 03                   'temp / pointer
-1379 "[x00]<[LF][x02][x00]"
-1380 ASTO IND 03
-1381 1
-1382 STO+ 03                   'temp / pointer
-1383 "[x00]$*[x1E][x00]"
-1384 ASTO IND 03
-1385 1
-1386 STO+ 03                   'temp / pointer
-1387 "[x00]>[x04]8[x00]"
-1388 ASTO IND 03
-1389 1
-1390 STO+ 03                   'temp / pointer
-1391 "[x00]$> [x00]"
-1392 ASTO IND 03
-1393 1
-1394 STO+ 03                   'temp / pointer
-1395 "[x00]2*$[x00]"
-1396 ASTO IND 03
-1397 1
-1398 STO+ 03                   'temp / pointer
-1399 "[x00][x22]*[x14][x00]"
-1400 ASTO IND 03
-1401 1
-1402 STO+ 03                   'temp / pointer
-1403 "[x00][x0E][x08]>[x00]"
-1404 ASTO IND 03
-1405 1
-1406 STO+ 03                   'temp / pointer
-1407 "[x00].*[x12][x00]"
-1408 ASTO IND 03
-1409 1
-1410 STO+ 03                   'temp / pointer
-1411 "[x00]<*:[x00]"
-1412 ASTO IND 03
-1413 1
-1414 STO+ 03                   'temp / pointer
-1415 "[x00][x02]:[x06][x00]"
-1416 ASTO IND 03
-1417 1
-1418 STO+ 03                   'temp / pointer
-1419 "[x00]>*>[x00]"
-1420 ASTO IND 03
-1421 1
-1422 STO+ 03                   'temp / pointer
-1423 "[x00][x00][x00][x00]00"
-1424 ASTO IND 03
-1425 1
-1426 STO+ 03                   'temp / pointer
-1427 "0000[xC0][xC0]"
-1428 ASTO IND 03
-1429 1
-1430 STO+ 03                   'temp / pointer
-1431 "[x00][x00][x0C][x0C]33"
-1432 ASTO IND 03
-1433 1
-1434 STO+ 03                   'temp / pointer
-1435 "3333??"
-1436 ASTO IND 03
-1437 1
-1438 STO+ 03                   'temp / pointer
-1439 "[x00][x00][xFF][xFF][xC0][xC0]"
-1440 ASTO IND 03
-1441 1
-1442 STO+ 03                   'temp / pointer
-1443 "0000[xC0][xC0]"
-1444 ASTO IND 03
-1445 1
-1446 STO+ 03                   'temp / pointer
-1447 "[x00][x00]??00"
-1448 ASTO IND 03
-1449 1
-1450 STO+ 03                   'temp / pointer
-1451 "0000[x0F][x0F]"
-1452 ASTO IND 03
-1453 1
-1454 STO+ 03                   'temp / pointer
-1455 "[x00][x00][xC0][xC0]00"
-1456 ASTO IND 03
-1457 1
-1458 STO+ 03                   'temp / pointer
-1459 "0000[x00][x00]"
-1460 ASTO IND 03
-1461 1
-1462 STO+ 03                   'temp / pointer
-1463 "[x00][x00][x0F][x0F]00"
-1464 ASTO IND 03
-1465 1
-1466 STO+ 03                   'temp / pointer
-1467 "0000[x0C][x0C]"
-1468 ASTO IND 03
-1469 1
-1470 STO+ 03                   'temp / pointer
-1471 "[x00][x00][xC0][xC0]00"
-1472 ASTO IND 03
-1473 1
-1474 STO+ 03                   'temp / pointer
-1475 "00[xC0][xC0][xFF][xFF]"
-1476 ASTO IND 03
-1477 1
-1478 STO+ 03                   'temp / pointer
-1479 "[x00][x00][x0F][x0F]00"
-1480 ASTO IND 03
-1481 1
-1482 STO+ 03                   'temp / pointer
-1483 "0000??"
-1484 ASTO IND 03
-1485 1
-1486 STO+ 03                   'temp / pointer
-1487 "[x00][x00][xC0][xC0]00"
-1488 ASTO IND 03
-1489 1
-1490 STO+ 03                   'temp / pointer
-1491 "0000[xC0][xC0]"
-1492 ASTO IND 03
-1493 1
-1494 STO+ 03                   'temp / pointer
-1495 "[x00][x00][x0F][x0F]33"
-1496 ASTO IND 03
-1497 1
-1498 STO+ 03                   'temp / pointer
-1499 "3333[x03][x03]"
-1500 ASTO IND 03
-1501 1
-1502 STO+ 03                   'temp / pointer
-1503 "[x00][x00][xC0][xC0][xFC][xFC]"
-1504 ASTO IND 03
-1505 1
-1506 STO+ 03                   'temp / pointer
-1507 CLA
-1508 ├"[xC3][xC3][x03][x03][x0C][x0C]"
-1509 ASTO IND 03
-1510 1
-1511 STO+ 03                   'temp / pointer
-1512 "[x00][x00][x00][x00]??"
-1513 ASTO IND 03
-1514 1
-1515 STO+ 03                   'temp / pointer
-1516 "[x00][x00][x00][x00][x00][x00]"
-1517 ASTO IND 03
-1518 1
-1519 STO+ 03                   'temp / pointer
-1520 "[x00][x00][xF0][xF0][x0C][x0C]"
-1521 ASTO IND 03
-1522 1
-1523 STO+ 03                   'temp / pointer
-1524 "[x0C][x0C][x0C][x0C][xFC][xFC]"
-1525 ASTO IND 03
-1526 1
-1527 STO+ 03                   'temp / pointer
-1528 "[x00][x00][x00][x00]33"
-1529 ASTO IND 03
-1530 1
-1531 STO+ 03                   'temp / pointer
-1532 "3333[x0F][x0F]"
-1533 ASTO IND 03
-1534 1
-1535 STO+ 03                   'temp / pointer
-1536 "[x00][x00][xFF][xFF][xC0][xC0]"
-1537 ASTO IND 03
-1538 1
-1539 STO+ 03                   'temp / pointer
-1540 "0000[xC0][xC0]"
-1541 ASTO IND 03
-1542 1
-1543 STO+ 03                   'temp / pointer
-1544 "[x00][x00]??[x00][x00]"
-1545 ASTO IND 03
-1546 1
-1547 STO+ 03                   'temp / pointer
-1548 "[x00][x00][x00][x00]??"
-1549 ASTO IND 03
-1550 1
-1551 STO+ 03                   'temp / pointer
-1552 "[x00][x00][x00][x00][x0C][x0C]"
-1553 ASTO IND 03
-1554 1
-1555 STO+ 03                   'temp / pointer
-1556 CLA
-1557 ├"[xFF][xFF][x00][x00][x00][x00]"
-1558 ASTO IND 03
-1559 1
-1560 STO+ 03                   'temp / pointer
-1561 "[x00][x00][x00][x00]00"
-1562 ASTO IND 03
-1563 1
-1564 STO+ 03                   'temp / pointer
-1565 "??00[x00][x00]"
-1566 ASTO IND 03
-1567 1
-1568 STO+ 03                   'temp / pointer
-1569 "[x00][x00][x0C][x0C][x03][x03]"
-1570 ASTO IND 03
-1571 1
-1572 STO+ 03                   'temp / pointer
-1573 "[x03][x03][xC3][xC3]<<"
-1574 ASTO IND 03
-1575 1
-1576 STO+ 03                   'temp / pointer
-1577 "[x00][x00]00<<"
-1578 ASTO IND 03
-1579 1
-1580 STO+ 03                   'temp / pointer
-1581 "330000"
-1582 ASTO IND 03
-1583 1
-1584 STO+ 03                   'temp / pointer
-1585 "[x00][x00][x03][x03][xC3][xC3]"
-1586 ASTO IND 03
-1587 1
-1588 STO+ 03                   'temp / pointer
-1589 CLA
-1590 ├"[xC3][xC3][xC3][xC3]<<"
-1591 ASTO IND 03
-1592 1
-1593 STO+ 03                   'temp / pointer
-1594 "[x00][x00]0000"
-1595 ASTO IND 03
-1596 1
-1597 STO+ 03                   'temp / pointer
-1598 "0000[x0F][x0F]"
-1599 ASTO IND 03
-1600 1
-1601 STO+ 03                   'temp / pointer
-1602 "[x00][x00][xC0][xC0]00"
-1603 ASTO IND 03
-1604 1
-1605 STO+ 03                   'temp / pointer
-1606 "[x0C][x0C][xFF][xFF][x00][x00]"
-1607 ASTO IND 03
-1608 1
-1609 STO+ 03                   'temp / pointer
-1610 "[x00][x00][x03][x03][x03][x03]"
-1611 ASTO IND 03
-1612 1
-1613 STO+ 03                   'temp / pointer
-1614 "[x03][x03]??[x03][x03]"
-1615 ASTO IND 03
-1616 1
-1617 STO+ 03                   'temp / pointer
-1618 "[x00][x00]??33"
-1619 ASTO IND 03
-1620 1
-1621 STO+ 03                   'temp / pointer
-1622 "3333[xC3][xC3]"
-1623 ASTO IND 03
-1624 1
-1625 STO+ 03                   'temp / pointer
-1626 "[x00][x00][x0C][x0C]00"
-1627 ASTO IND 03
-1628 1
-1629 STO+ 03                   'temp / pointer
-1630 "0000[x0F][x0F]"
-1631 ASTO IND 03
-1632 1
-1633 STO+ 03                   'temp / pointer
-1634 "[x00][x00][xF0][xF0][xCC][xCC]"
-1635 ASTO IND 03
-1636 1
-1637 STO+ 03                   'temp / pointer
-1638 CLA
-1639 ├"[xC3][xC3][xC3][xC3][x00][x00]"
-1640 ASTO IND 03
-1641 1
-1642 STO+ 03                   'temp / pointer
-1643 "[x00][x00][x0F][x0F]00"
-1644 ASTO IND 03
-1645 1
-1646 STO+ 03                   'temp / pointer
-1647 "0000[x0F][x0F]"
-1648 ASTO IND 03
-1649 1
-1650 STO+ 03                   'temp / pointer
-1651 "[x00][x00][x03][x03][x03][x03]"
-1652 ASTO IND 03
-1653 1
-1654 STO+ 03                   'temp / pointer
-1655 CLA
-1656 ├"[xC3][xC3]33[x0F][x0F]"
-1657 ASTO IND 03
-1658 1
-1659 STO+ 03                   'temp / pointer
-1660 "[x00][x00][x00][x00]??"
-1661 ASTO IND 03
-1662 1
-1663 STO+ 03                   'temp / pointer
-1664 "[x00][x00][x00][x00][x00][x00]"
-1665 ASTO IND 03
-1666 1
-1667 STO+ 03                   'temp / pointer
-1668 "[x00][x00]<<[xC3][xC3]"
-1669 ASTO IND 03
-1670 1
-1671 STO+ 03                   'temp / pointer
-1672 CLA
-1673 ├"[xC3][xC3][xC3][xC3]<<"
-1674 ASTO IND 03
-1675 1
-1676 STO+ 03                   'temp / pointer
-1677 "[x00][x00][x0F][x0F]00"
-1678 ASTO IND 03
-1679 1
-1680 STO+ 03                   'temp / pointer
-1681 "0000[x0F][x0F]"
-1682 ASTO IND 03
-1683 1
-1684 STO+ 03                   'temp / pointer
-1685 CF 04                     'flag: game over
-1686 CF 08                     'flag: castling input retried
-1687 RTN
-1688 LBL 67                    'draw sprite R13
-1689 RCL 13                    'temp / sprite code / capture key
-1690 13
-1691 X=Y?
-1692 GTO 80                    '-> sprite: empty dark square
-1693 R↓
-1694 14
-1695 X=Y?
-1696 GTO 81                    '-> sprite: white P on light
-1697 R↓
-1698 15
-1699 X=Y?
-1700 GTO 82                    '-> sprite: white P on dark
-1701 R↓
-1702 10
-1703 X=Y?
-1704 GTO 78                    '-> sprite: black P on light
-1705 R↓
-1706 11
-1707 X=Y?
-1708 GTO 79                    '-> sprite: black P on dark
-1709 R↓
-1710 0
-1711 X=Y?
-1712 GTO 68                    '-> sprite: black K on light
-1713 R↓
-1714 1
-1715 X=Y?
-1716 GTO 69                    '-> sprite: black K on dark
-1717 R↓
-1718 2
-1719 X=Y?
-1720 GTO 70                    '-> sprite: black Q on light
-1721 R↓
-1722 3
-1723 X=Y?
-1724 GTO 71                    '-> sprite: black Q on dark
-1725 R↓
-1726 4
-1727 X=Y?
-1728 GTO 72                    '-> sprite: black R on light
-1729 R↓
-1730 5
-1731 X=Y?
-1732 GTO 73                    '-> sprite: black R on dark
-1733 R↓
-1734 6
-1735 X=Y?
-1736 GTO 74                    '-> sprite: black B on light
-1737 R↓
-1738 7
-1739 X=Y?
-1740 GTO 75                    '-> sprite: black B on dark
-1741 R↓
-1742 8
-1743 X=Y?
-1744 GTO 76                    '-> sprite: black N on light
-1745 R↓
-1746 9
-1747 X=Y?
-1748 GTO 77                    '-> sprite: black N on dark
-1749 R↓
-1750 16
-1751 X=Y?
-1752 GTO 83                    '-> sprite: white N on light
-1753 R↓
-1754 17
-1755 X=Y?
-1756 GTO 84                    '-> sprite: white N on dark
-1757 R↓
-1758 18
-1759 X=Y?
-1760 GTO 85                    '-> sprite: white B on light
-1761 R↓
-1762 19
-1763 X=Y?
-1764 GTO 86                    '-> sprite: white B on dark
-1765 R↓
-1766 20
-1767 X=Y?
-1768 GTO 87                    '-> sprite: white R on light
-1769 R↓
-1770 21
-1771 X=Y?
-1772 GTO 88                    '-> sprite: white R on dark
-1773 R↓
-1774 22
-1775 X=Y?
-1776 GTO 89                    '-> sprite: white Q on light
-1777 R↓
-1778 23
-1779 X=Y?
-1780 GTO 90                    '-> sprite: white Q on dark
-1781 R↓
-1782 24
-1783 X=Y?
-1784 GTO 91                    '-> sprite: white K on light
-1785 R↓
-1786 25
-1787 X=Y?
-1788 GTO 92                    '-> sprite: white K on dark
-1789 R↓
-1790 26
-1791 X=Y?
-1792 GTO 93                    '-> sprite: cursor frame
-1793 R↓
-1794 27
-1795 X=Y?
-1796 GTO 94                    '-> sprite: last-move corners
-1797 R↓
-1798 28
-1799 X=Y?
-1800 GTO 95                    '-> sprite: selected piece
-1801 R↓
-1802 29
-1803 X=Y?
-1804 GTO 96                    '-> sprite: top-left corner dots
-1805 R↓
-1806 GTO 97                    '-> sprite: bottom-right corner dots
-1807 LBL 68                    'sprite: black K on light
-1808 "@[xE0][xE0]@"
-1809 RCL 51                    'draw row (y)
-1810 RCL 52                    'draw column (x)
-1811 13
-1812 +
-1813 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1814 "p[xF8][xF8][xF8][xF8][xF6][xF7][xFF][xFF][xFF][xFF][xF7][xF6][xF8][xF8]"
-1815 ├"[xF8][xF8]`"
-1816 RCL 51                    'draw row (y)
-1817 8
-1818 +
-1819 RCL 52                    'draw column (x)
-1820 6
-1821 +
-1822 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1823 "as[x7F][x7F][x7F][x7F][x7F][x7F][x7F][x7F][x7F][x7F]sa"
-1824 RCL 51                    'draw row (y)
-1825 16
-1826 +
+0339 STO 13                    'temp / sprite code / capture key
+0340 RCL 84                    'draw loop: rank
+0341 RCL 85                    'draw loop: file
+0342 +
+0343 2
+0344 MOD
+0345 X≠0?
+0346 GTO 47                    '-> draw the piece
+0347 RCL 13                    'temp / sprite code / capture key
+0348 X=0?
+0349 XEQ 81                    '-> sprite: empty dark square
+0350 RCL 13                    'temp / sprite code / capture key
+0351 X≠0?
+0352 XEQ 82                    '-> sprite: dark square round a piece
+0353 RCL 85                    'draw loop: file
+0354 4.5
+0355 RCL 32                    'your colour (+1 White, -1 Black)
+0356 3.5
+0357 ×
+0358 -
+0359 X≠Y?
+0360 XEQ 86                    '-> sprite: top-left corner dots
+0361 RCL 84                    'draw loop: rank
+0362 4.5
+0363 RCL 32                    'your colour (+1 White, -1 Black)
+0364 3.5
+0365 ×
+0366 -
+0367 X≠Y?
+0368 XEQ 87                    '-> sprite: bottom-right corner dots
+0369 LBL 47                    'draw the piece
+0370 RCL 13                    'temp / sprite code / capture key
+0371 X=0?
+0372 GTO 48                    '-> next file
+0373 6
+0374 +
+0375 STO 13                    'temp / sprite code / capture key
+0376 XEQ 68                    '-> draw sprite R13
+0377 LBL 48                    'next file
+0378 1
+0379 STO+ 85                   'draw loop: file
+0380 RCL 85                    'draw loop: file
+0381 9
+0382 X≠Y?
+0383 GTO 46                    '-> board: file loop
+0384 1
+0385 STO+ 84                   'draw loop: rank
+0386 RCL 84                    'draw loop: rank
+0387 9
+0388 X≠Y?
+0389 GTO 45                    '-> board: rank loop
+0390 RCL 54                    'last move (for marks/panel)
+0391 X=0?
+0392 GTO 49                    '-> cursor frame
+0393 1000
+0394 ÷
+0395 IP
+0396 STO 39                    'temp square
+0397 XEQ 56                    '-> square R39 -> row R51, col R52 (flipped for Black)
+0398 27
+0399 STO 13                    'temp / sprite code / capture key
+0400 XEQ 68                    '-> draw sprite R13
+0401 RCL 54                    'last move (for marks/panel)
+0402 1000
+0403 MOD
+0404 STO 39                    'temp square
+0405 XEQ 56                    '-> square R39 -> row R51, col R52 (flipped for Black)
+0406 27
+0407 STO 13                    'temp / sprite code / capture key
+0408 XEQ 68                    '-> draw sprite R13
+0409 LBL 49                    'cursor frame
+0410 RCL 83                    'UI cursor square
+0411 STO 39                    'temp square
+0412 XEQ 56                    '-> square R39 -> row R51, col R52 (flipped for Black)
+0413 26
+0414 STO 13                    'temp / sprite code / capture key
+0415 XEQ 68                    '-> draw sprite R13
+0416 RCL 49                    'UI stage (0 pick piece, 1 pick target)
+0417 X=0?
+0418 GTO 50                    '-> line beside the board
+0419 RCL 50                    'UI selected piece square
+0420 STO 39                    'temp square
+0421 XEQ 56                    '-> square R39 -> row R51, col R52 (flipped for Black)
+0422 28
+0423 STO 13                    'temp / sprite code / capture key
+0424 XEQ 68                    '-> draw sprite R13
+0425 LBL 50                    'line beside the board
+0426 CLA
+0427 ├"[xFF]"
+0428 1
+0429 STO 51                    'draw row (y)
+0430 LBL 51                    'next 8 pixels of the line
+0431 RCL 51                    'draw row (y)
+0432 241
+0433 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0434 8
+0435 STO+ 51                   'draw row (y)
+0436 RCL 51                    'draw row (y)
+0437 240
+0438 X>Y?
+0439 GTO 51                    '-> next 8 pixels of the line
+0440 1
+0441 STO 84                    'draw loop: rank
+0442 LBL 52                    'coordinates in the edge squares
+0443 RCL 84                    'draw loop: rank
+0444 4.5
+0445 -
+0446 RCL 32                    'your colour (+1 White, -1 Black)
+0447 ×
+0448 4.5
+0449 +
+0450 STO 85                    'draw loop: file
+0451 CLA
+0452 RCL 85                    'draw loop: file
+0453 1040
+0454 +
+0455 STO 39                    'temp square
+0456 ARCL IND 39
+0457 241
+0458 RCL 84                    'draw loop: rank
+0459 30
+0460 ×
+0461 -
+0462 1
+0463 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0464 CLA
+0465 RCL 85                    'draw loop: file
+0466 1032
+0467 +
+0468 STO 39                    'temp square
+0469 ARCL IND 39
+0470 234
+0471 RCL 84                    'draw loop: rank
+0472 30
+0473 ×
+0474 4
+0475 -
+0476 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0477 1
+0478 STO+ 84                   'draw loop: rank
+0479 RCL 84                    'draw loop: rank
+0480 9
+0481 X≠Y?
+0482 GTO 52                    '-> coordinates in the edge squares
+0483 "[x00][x00][x0F][x0F]00[xC0][xC0]00[x0F][x0F][x00][x00][xC0]"
+0484 ├"[xC0]000000[xC0][xC0][x00][x00][xF0][xF0][x00]"
+0485 ├"[x00][x00][x00][x00][x00][xF0][xF0][x00][x00][x00][x00][x00][x00]"
+0486 3
+0487 244
+0488 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0489 "[x0C][x0C][x00][x00][x00][x00]"
+0490 3
+0491 286
+0492 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0493 "[x00][x00][x00][x00][x00][x00]??[x00][x00][x00][x00][x00][x00][x0F]"
+0494 ├"[x0F]000000[x0F][x0F][x00][x00][x0F][x0F]0"
+0495 ├"000[x0C][x0C]??[x00][x00][x00][x00][x00][x00]"
+0496 11
+0497 244
+0498 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0499 "[x0C][x0C][x00][x00][x00][x00]"
+0500 11
+0501 286
+0502 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0503 RCL 32                    'your colour (+1 White, -1 Black)
+0504 X>0?
+0505 XEQ 54                    '-> text: White
+0506 RCL 32                    'your colour (+1 White, -1 Black)
+0507 X<0?
+0508 XEQ 55                    '-> text: Black
+0509 "[x00][x00][xFF][xFF][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][xC0]"
+0510 ├"[xC0]000000[xC0][xC0][x00][x00][xF0][xF0][x00]"
+0511 ├"[x00][x00][x00][x00][x00][xF0][xF0][x00][x00][xC0][xC0]00"
+0512 24
+0513 244
+0514 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0515 "0000[xC0][xC0][x00][x00][x00][x00][x03][x03][xFF][xFF][x00]"
+0516 ├"[x00][x00][x00]"
+0517 24
+0518 286
+0519 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0520 "[x00][x00]??00000000[x00][x00][x0F]"
+0521 ├"[x0F]333333[x03][x03][x00][x00][x03][x03][x0C]"
+0522 ├"[x0C]00[x0C][x0C][x03][x03][x00][x00][x0F][x0F]33"
+0523 32
+0524 244
+0525 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0526 "3333[x03][x03][x00][x00][x00][x00]00??0"
+0527 ├"0[x00][x00]"
+0528 32
+0529 286
+0530 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0531 24
+0532 STO 51                    'draw row (y)
+0533 316
+0534 STO 52                    'draw column (x)
+0535 RCL 33                    'level (search depth)
+0536 4
+0537 ×
+0538 1077
+0539 +
+0540 XEQ 58
+0541 RCL 53                    'UI status message number
+0542 1
+0543 X=Y?
+0544 XEQ 59                    '-> status text "Your move"
+0545 RCL 53                    'UI status message number
+0546 2
+0547 X=Y?
+0548 XEQ 60                    '-> status text "Thinking..."
+0549 RCL 53                    'UI status message number
+0550 3
+0551 X=Y?
+0552 XEQ 61                    '-> status text "Illegal move"
+0553 RCL 53                    'UI status message number
+0554 4
+0555 X=Y?
+0556 XEQ 62                    '-> status text "Check!"
+0557 RCL 53                    'UI status message number
+0558 5
+0559 X=Y?
+0560 XEQ 63                    '-> status text "Mate: I win"
+0561 RCL 53                    'UI status message number
+0562 6
+0563 X=Y?
+0564 XEQ 64                    '-> status text "Mate: you win"
+0565 RCL 53                    'UI status message number
+0566 7
+0567 X=Y?
+0568 XEQ 65                    '-> status text "Stalemate"
+0569 RCL 53                    'UI status message number
+0570 8
+0571 X=Y?
+0572 XEQ 66                    '-> status text "Wrong piece"
+0573 "[x00][x00][xFF][xFF][x0C][x0C][xF0][xF0][x0C][x0C][xFF][xFF][x00][x00][xC0]"
+0574 ├"[xC0]000000[xC0][xC0][x00][x00][xF0][xF0][x00]"
+0575 ├"[x00][x00][x00][x00][x00][xF0][xF0][x00][x00][xC0][xC0]00"
+0576 66
+0577 244
+0578 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0579 "0000[xC0][xC0][x00][x00][x00][x00][x00][x00][x0C][x0C][x00]"
+0580 ├"[x00][x00][x00]"
+0581 66
+0582 286
+0583 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0584 "[x00][x00]??[x00][x00][x00][x00][x00][x00]??[x00][x00][x0F]"
+0585 ├"[x0F]000000[x0F][x0F][x00][x00][x03][x03][x0C]"
+0586 ├"[x0C]00[x0C][x0C][x03][x03][x00][x00][x0F][x0F]33"
+0587 74
+0588 244
+0589 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0590 "3333[x03][x03][x00][x00][x00][x00][x00][x00][x0C][x0C][x00]"
+0591 ├"[x00][x00][x00]"
+0592 74
+0593 286
+0594 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0595 66
+0596 STO 51                    'draw row (y)
+0597 316
+0598 STO 52                    'draw column (x)
+0599 RCL 49                    'UI stage (0 pick piece, 1 pick target)
+0600 X=0?
+0601 GTO 53                    '-> panel: cursor square
+0602 RCL 50                    'UI selected piece square
+0603 XEQ 57
+0604 "[x00][x00][xC0][xC0][xC0][xC0][xC0][xC0][xC0][xC0][xC0][xC0]"
+0605 66
+0606 340
+0607 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0608 12
+0609 STO+ 52                   'draw column (x)
+0610 LBL 53                    'panel: cursor square
+0611 RCL 83                    'UI cursor square
+0612 XEQ 57
+0613 "[x00][x00]<<[xC3][xC3][xC3][xC3][xC3][xC3]<<[x00][x00][x00]"
+0614 ├"[x00][x00][x00][xC0][xC0]00[x0F][x0F][x00][x00][x0C][x0C][x03]"
+0615 ├"[x03][x03][x03][xC3][xC3]<<[x00][x00][x00][x00][x00][x00]"
+0616 87
+0617 244
+0618 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0619 CLA
+0620 ├"[xC0][xC0]00[x0F][x0F][x00][x00][xC0][xC0]00[x0C][x0C]"
+0621 ├"[xFF][xFF][x00][x00][x00][x00][x00][x00][x00][x00][xC0][xC0]00"
+0622 ├"[x0F][x0F][x00][x00][xF0][xF0][xCC][xCC][xC3][xC3][xC3][xC3][x00][x00]"
+0623 87
+0624 286
+0625 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0626 "[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][xF0]"
+0627 ├"[xF0]00[xC0][xC0]00[xC0][xC0][x00][x00][xC0][xC0]0"
+0628 ├"00000[xC0][xC0][x00][x00][xF0][xF0][x00][x00]"
+0629 87
+0630 328
+0631 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0632 "[x00][x00][x00][x00][xF0][xF0][x00][x00][xC0][xC0]00000"
+0633 ├"0[xC0][xC0]"
+0634 87
+0635 370
+0636 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0637 "[x00][x00][x0F][x0F]000000[x0F][x0F][x00][x00]<"
+0638 ├"<[x03][x03][x00][x00][x00][x00][x00][x00][x00][x00]00<"
+0639 ├"<330000[x00][x00]<<[x03][x03]"
+0640 95
+0641 244
+0642 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0643 "[x00][x00][x00][x00][x00][x00][x00][x00][x03][x03][x03][x03][x03][x03]?"
+0644 ├"?[x03][x03][x00][x00]<<[x03][x03][x00][x00][x00][x00][x00]"
+0645 ├"[x00][x00][x00][x0F][x0F]000000[x0F][x0F]"
+0646 95
+0647 286
+0648 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0649 "[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]?"
+0650 ├"?[x00][x00][x03][x03][x00][x00]??[x00][x00][x0F][x0F]0"
+0651 ├"00000[x0F][x0F][x00][x00][x03][x03][x0C][x0C]"
+0652 95
+0653 328
+0654 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0655 "00[x0C][x0C][x03][x03][x00][x00][x0F][x0F]33333"
+0656 ├"3[x03][x03]"
+0657 95
+0658 370
+0659 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0660 "[x00][x00][xFF][xFF][xC3][xC3][xC3][xC3][xC3][xC3][x03][x03][x00][x00][xFF]"
+0661 ├"[xFF][x0C][x0C]00[xC0][xC0][xFF][xFF][x00][x00][x03][x03][x03]"
+0662 ├"[x03][xFF][xFF][x03][x03][x03][x03][x00][x00][xFF][xFF][xC3][xC3]"
+0663 108
+0664 244
+0665 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0666 CLA
+0667 ├"[xC3][xC3][xC3][xC3][x03][x03][x00][x00][xFF][xFF][xC3][xC3][xC3][xC3]"
+0668 ├"[xC3][xC3]<<[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]"
+0669 ├"[x00][x00][x00][x00][xC0][xC0]000000[x00][x00]"
+0670 108
+0671 286
+0672 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0673 "[x00][x00][xC0][xC0]000000[xC0][xC0][x00][x00][x00]"
+0674 ├"[x00][x03][x03][xFF][xFF][x00][x00][x00][x00][x00][x00][xC0][xC0]0"
+0675 ├"00000[xC0][xC0][x00][x00][xC0][xC0]00"
+0676 108
+0677 328
+0678 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0679 "0000[x00][x00][x00][x00]00[xFF][xFF]00[x00]"
+0680 ├"[x00][x00][x00]"
+0681 108
+0682 370
+0683 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0684 "[x00][x00]??00000000[x00][x00]?"
+0685 ├"?[x00][x00][x00][x00][x00][x00]??[x00][x00][x00][x00][x00]"
+0686 ├"[x00]??[x00][x00][x00][x00][x00][x00]??00"
+0687 116
+0688 244
+0689 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0690 "000000[x00][x00]??[x00][x00][x03][x03][x0C]"
+0691 ├"[x0C]00[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]"
+0692 ├"[x00][x00][x00]00333333[x0C][x0C]"
+0693 116
+0694 286
+0695 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0696 "[x00][x00][x0F][x0F]333333[x03][x03][x00][x00][x00]"
+0697 ├"[x00]00??00[x00][x00][x00][x00][x0F][x0F]3"
+0698 ├"33333[x03][x03][x00][x00][x0F][x0F]00"
+0699 116
+0700 328
+0701 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0702 "0000[x0C][x0C][x00][x00][x00][x00][x0F][x0F]000"
+0703 ├"0[x0C][x0C]"
+0704 116
+0705 370
+0706 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0707 "[x00][x00][xC0][xC0]00[x0C][x0C][x03][x03][x00][x00][x00][x00][xC0]"
+0708 ├"[xC0][xC0][xC0][xC0][xC0][xC0][xC0][xC0][xC0][x00][x00][x00][x00][x00]"
+0709 ├"[x00][x00][x00][x00][x00][x00][x00][x00][x00][xC0][xC0]00"
+0710 129
+0711 244
+0712 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0713 "0000[x00][x00][x00][x00][x00][x00][x03][x03][xFF][xFF][x00]"
+0714 ├"[x00][x00][x00][x00][x00][xC0][xC0]000000[xC0]"
+0715 ├"[xC0][x00][x00][x00][x00]000000[xC0][xC0]"
+0716 129
+0717 286
+0718 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0719 "[x00][x00][xF0][xF0][xC0][xC0]0000[xC0][xC0]"
+0720 129
+0721 328
+0722 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0723 "[x00][x00][x00][x00][x03][x03][x0C][x0C]00[x00][x00][x00][x00][x00]"
+0724 ├"[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]"
+0725 ├"[x00][x00][x00][x00][x00][x00][x00][x00][x00][x0F][x0F]00"
+0726 137
+0727 244
+0728 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0729 "0000[x0C][x0C][x00][x00][x00][x00]00??0"
+0730 ├"0[x00][x00][x00][x00][x0F][x0F]333333[x03]"
+0731 ├"[x03][x00][x00][x0C][x0C]333333??"
+0732 137
+0733 286
+0734 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0735 "[x00][x00]??[x00][x00][x00][x00][x00][x00][x00][x00]"
+0736 137
+0737 328
+0738 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0739 "[x00][x00][xC0][xC0][xC0][xC0][xFC][xFC][xC0][xC0][xC0][xC0][x00][x00][x00]"
+0740 ├"[x00][x00][x00][xC0][xC0]00[x0F][x0F][x00][x00][xC0][xC0][xC0]"
+0741 ├"[xC0][xC0][xC0][xC0][xC0][xC0][xC0][x00][x00][x00][x00][x00][x00]"
+0742 150
+0743 244
+0744 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0745 "[x00][x00][x00][x00][x00][x00][x00][x00][xC0][xC0]00000"
+0746 ├"0[x00][x00][x00][x00][xF0][xF0][x00][x00][x00][x00][x00][x00][xF0]"
+0747 ├"[xF0][x00][x00][x00][x00]000000[xC0][xC0]"
+0748 150
+0749 286
+0750 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0751 "[x00][x00][xF0][xF0]000000[xC0][xC0][x00][x00][x00]"
+0752 ├"[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][xC0][xC0]0"
+0753 ├"00000[x00][x00][x00][x00][x00][x00]00"
+0754 150
+0755 328
+0756 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0757 CLA
+0758 ├"[xF3][xF3][x00][x00][x00][x00][x00][x00][xC0][xC0]0000"
+0759 ├"[xC0][xC0][xFF][xFF][x00][x00][xC0][xC0]000000"
+0760 ├"[xC0][xC0]"
+0761 150
+0762 370
+0763 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0764 "[x00][x00][x00][x00][x00][x00][x0F][x0F][x00][x00][x00][x00][x00][x00]<"
+0765 ├"<[x03][x03][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]"
+0766 ├"[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]"
+0767 158
+0768 244
+0769 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0770 "[x00][x00][x00][x00][x00][x00][x00][x00]0033333"
+0771 ├"3[x0C][x0C][x00][x00][x0F][x0F]00[x0F][x0F]00[x0F]"
+0772 ├"[x0F][x00][x00][x0C][x0C]333333??"
+0773 158
+0774 286
+0775 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0776 "[x00][x00]??[x03][x03][x03][x03][x03][x03][x00][x00][x00][x00][x00]"
+0777 ├"[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]003"
+0778 ├"33333[x0C][x0C][x00][x00][x00][x00]00"
+0779 158
+0780 328
+0781 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0782 "??00[x00][x00][x00][x00][x0F][x0F]00000"
+0783 ├"0??[x00][x00][x0F][x0F]333333[x03]"
+0784 ├"[x03]"
+0785 158
+0786 370
+0787 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0788 "[x00][x00][xFC][xFC][x03][x03][xC3][xC3]33[xFC][xFC][x00][x00][x00]"
+0789 ├"[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][xF0][xF0]0"
+0790 ├"00000[xC0][xC0][x00][x00][x00][x00][x03][x03]"
+0791 171
+0792 244
+0793 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0794 CLA
+0795 ├"[xFF][xFF][x00][x00][x00][x00][x00][x00][x00][x00]0000"
+0796 ├"00[xC0][xC0][x00][x00][xF0][xF0][x00][x00][x00][x00][x00][x00]"
+0797 ├"[xF0][xF0][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]"
+0798 171
+0799 286
+0800 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0801 "[x00][x00][xC0][xC0][xFC][xFC][xC3][xC3][x03][x03][x0C][x0C][x00][x00][xC0]"
+0802 ├"[xC0]000000[xC0][xC0][x00][x00][xF0][xF0][xC0]"
+0803 ├"[xC0]0000[xC0][xC0][x00][x00][x00][x00][x00][x00]"
+0804 171
+0805 328
+0806 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0807 "[x00][x00][x00][x00][x00][x00][x00][x00][xF0][xF0]00[xC0][xC0]0"
+0808 ├"0[xC0][xC0][x00][x00][xC0][xC0]000000[xC0]"
+0809 ├"[xC0]"
+0810 171
+0811 370
+0812 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0813 "[x00][x00][x0F][x0F]330000[x0F][x0F][x00][x00][x00]"
+0814 ├"[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]??[x03]"
+0815 ├"[x03][x03][x03][x03][x03][x00][x00][x00][x00][x00][x00]00"
+0816 179
+0817 244
+0818 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0819 "??00[x00][x00][x00][x00][x0C][x0C]33333"
+0820 ├"3??[x00][x00][x00][x00]333333[x0F]"
+0821 ├"[x0F][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]"
+0822 179
+0823 286
+0824 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0825 "[x00][x00][x00][x00]??[x00][x00][x00][x00][x00][x00][x00][x00][x0F]"
+0826 ├"[x0F]000000[x0F][x0F][x00][x00]??[x00]"
+0827 ├"[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]"
+0828 179
+0829 328
+0830 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0831 "[x00][x00][x00][x00][x00][x00][x00][x00]??[x00][x00][x03][x03][x00]"
+0832 ├"[x00]??[x00][x00][x0F][x0F]333333[x03]"
+0833 ├"[x03]"
+0834 179
+0835 370
+0836 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0837 "[x00][x00][x00][x00][x0C][x0C][xFF][xFF][x00][x00][x00][x00][x00][x00][x00]"
+0838 ├"[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x03]"
+0839 ├"[x03][xFF][xFF][x00][x00][x00][x00][x00][x00][xC0][xC0]00"
+0840 192
+0841 244
+0842 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0843 "0000[xC0][xC0][x00][x00][xF0][xF0][x00][x00][x00][x00][x00]"
+0844 ├"[x00][xF0][xF0][x00][x00][xC0][xC0]000000[xC0]"
+0845 ├"[xC0][x00][x00][x00][x00][x03][x03][xFF][xFF][x00][x00][x00][x00]"
+0846 192
+0847 286
+0848 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0849 "[x00][x00][x00][x00]00??00[x00][x00][x00][x00][x00]"
+0850 ├"[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]0"
+0851 ├"0??00[x00][x00][x00][x00][x0F][x0F]33"
+0852 200
+0853 244
+0854 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0855 "3333[x03][x03][x00][x00][x03][x03][x0C][x0C]00[x0C]"
+0856 ├"[x0C][x03][x03][x00][x00][x0F][x0F]333333[x03]"
+0857 ├"[x03][x00][x00][x00][x00]00??00[x00][x00]"
+0858 200
+0859 286
+0860 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0861 "[x00][x00][xFF][xFF][xC3][xC3][xC3][xC3][xC3][xC3][x03][x03][x00][x00][x0F]"
+0862 ├"[x0F]00[xC0][xC0]00[x0F][x0F][x00][x00][x00][x00][x03]"
+0863 ├"[x03][xFF][xFF][x03][x03][x00][x00][x00][x00][x03][x03][x03][x03]"
+0864 213
+0865 244
+0866 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0867 CLA
+0868 ├"[xFF][xFF][x03][x03][x03][x03][x00][x00][x00][x00][x00][x00][x00][x00]"
+0869 ├"[x00][x00][x00][x00][x00][x00][xC0][xC0]000000"
+0870 ├"[xF0][xF0][x00][x00][xF0][xF0][x00][x00][x00][x00][x00][x00][xF0][xF0]"
+0871 213
+0872 286
+0873 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0874 "[x00][x00][x00][x00]00[xF3][xF3][x00][x00][x00][x00][x00][x00]0"
+0875 ├"0[xFF][xFF]00[x00][x00][x00][x00]"
+0876 213
+0877 328
+0878 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0879 "[x00][x00]??00000000[x00][x00]<"
+0880 ├"<[x03][x03][x00][x00][x03][x03]<<[x00][x00][x00][x00]0"
+0881 ├"0??00[x00][x00][x00][x00][x00][x00][x00][x00]"
+0882 221
+0883 244
+0884 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0885 "??[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]"
+0886 ├"[x00][x00][x00][x00][x00][x00][x00][x03][x03][x03][x03][x03][x03]?"
+0887 ├"?[x00][x00][x0F][x0F]0000[x0C][x0C]??"
+0888 221
+0889 286
+0890 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0891 "[x00][x00][x00][x00]00??00[x00][x00][x00][x00][x00]"
+0892 ├"[x00][x0F][x0F]0000[x0C][x0C]"
+0893 221
+0894 328
+0895 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0896 RTN
+0897 LBL 54                    'text: White
+0898 "[x00][x00][xFF][xFF][x00][x00][xC0][xC0][x00][x00][xFF][xFF][x00][x00][xFF]"
+0899 ├"[xFF][xC0][xC0]0000[xC0][xC0][x00][x00][x00][x00]0"
+0900 ├"0[xF3][xF3][x00][x00][x00][x00][x00][x00]00[xFF][xFF]"
+0901 3
+0902 304
+0903 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0904 "00[x00][x00][x00][x00][x00][x00][xC0][xC0]00000"
+0905 ├"0[xC0][xC0]"
+0906 3
+0907 346
+0908 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0909 "[x00][x00]??[x0C][x0C][x03][x03][x0C][x0C]??[x00][x00]?"
+0910 ├"?[x00][x00][x00][x00][x00][x00]??[x00][x00][x00][x00]0"
+0911 ├"0??00[x00][x00][x00][x00][x00][x00][x0F][x0F]"
+0912 11
+0913 304
+0914 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0915 "0000[x0C][x0C][x00][x00][x0F][x0F]33333"
+0916 ├"3[x03][x03]"
+0917 11
+0918 346
+0919 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0920 RTN
+0921 LBL 55                    'text: Black
+0922 "[x00][x00][xFF][xFF][xC3][xC3][xC3][xC3][xC3][xC3]<<[x00][x00][x00]"
+0923 ├"[x00][x03][x03][xFF][xFF][x00][x00][x00][x00][x00][x00][x00][x00]0"
+0924 ├"00000[xC0][xC0][x00][x00][xC0][xC0]00"
+0925 3
+0926 304
+0927 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0928 "0000[x00][x00][x00][x00][xFF][xFF][x00][x00][xC0][xC0]0"
+0929 ├"0[x00][x00]"
+0930 3
+0931 346
+0932 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0933 "[x00][x00]??000000[x0F][x0F][x00][x00][x00]"
+0934 ├"[x00]00??00[x00][x00][x00][x00][x0C][x0C]3"
+0935 ├"33333??[x00][x00][x0F][x0F]00"
+0936 11
+0937 304
+0938 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0939 "0000[x0C][x0C][x00][x00]??[x03][x03][x0C][x0C]0"
+0940 ├"0[x00][x00]"
+0941 11
+0942 346
+0943 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+0944 RTN
+0945 LBL 56                    'square R39 -> row R51, col R52 (flipped for Black)
+0946 RCL 39                    'temp square
+0947 10
+0948 ÷
+0949 IP
+0950 15.5
+0951 -
+0952 RCL 32                    'your colour (+1 White, -1 Black)
+0953 ×
+0954 4.5
+0955 +
+0956 30
+0957 ×
+0958 241
+0959 X<>Y
+0960 -
+0961 STO 51                    'draw row (y)
+0962 RCL 39                    'temp square
+0963 10
+0964 MOD
+0965 4.5
+0966 -
+0967 RCL 32                    'your colour (+1 White, -1 Black)
+0968 ×
+0969 4.5
+0970 +
+0971 30
+0972 ×
+0973 29
+0974 -
+0975 STO 52                    'draw column (x)
+0976 RTN
+0977 LBL 57
+0978 STO 04                    'temp
+0979 10
+0980 MOD
+0981 4
+0982 ×
+0983 1045
+0984 +
+0985 XEQ 58
+0986 RCL 04                    'temp
+0987 10
+0988 ÷
+0989 IP
+0990 4
+0991 ×
+0992 1033
+0993 +
+0994 LBL 58
+0995 STO 03                    'temp / pointer
+0996 CLA
+0997 ARCL IND 03
+0998 1
+0999 STO+ 03                   'temp / pointer
+1000 ARCL IND 03
+1001 RCL 51                    'draw row (y)
+1002 RCL 52                    'draw column (x)
+1003 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1004 1
+1005 STO+ 03                   'temp / pointer
+1006 CLA
+1007 ARCL IND 03
+1008 1
+1009 STO+ 03                   'temp / pointer
+1010 ARCL IND 03
+1011 RCL 51                    'draw row (y)
+1012 8
+1013 +
+1014 RCL 52                    'draw column (x)
+1015 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1016 12
+1017 STO+ 52                   'draw column (x)
+1018 RTN
+1019 LBL 59                    'status text "Your move"
+1020 "[x00][x00][x0F][x0F]00[xC0][xC0]00[x0F][x0F][x00][x00][xC0]"
+1021 ├"[xC0]000000[xC0][xC0][x00][x00][xF0][xF0][x00]"
+1022 ├"[x00][x00][x00][x00][x00][xF0][xF0][x00][x00][xF0][xF0][xC0][xC0]"
+1023 45
+1024 244
+1025 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1026 "0000[xC0][xC0][x00][x00][x00][x00][x00][x00][x00][x00][x00]"
+1027 ├"[x00][x00][x00][x00][x00][xF0][xF0]00[xC0][xC0]00[xC0]"
+1028 ├"[xC0][x00][x00][xC0][xC0]000000[xC0][xC0]"
+1029 45
+1030 286
+1031 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1032 "[x00][x00][xF0][xF0][x00][x00][x00][x00][x00][x00][xF0][xF0][x00][x00][xC0]"
+1033 ├"[xC0]000000[xC0][xC0]"
+1034 45
+1035 328
+1036 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1037 "[x00][x00][x00][x00][x00][x00]??[x00][x00][x00][x00][x00][x00][x0F]"
+1038 ├"[x0F]000000[x0F][x0F][x00][x00][x0F][x0F]0"
+1039 ├"000[x0C][x0C]??[x00][x00]??[x00][x00]"
+1040 53
+1041 244
+1042 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1043 "[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]"
+1044 ├"[x00][x00][x00][x00][x00]??[x00][x00][x03][x03][x00][x00]?"
+1045 ├"?[x00][x00][x0F][x0F]000000[x0F][x0F]"
+1046 53
+1047 286
+1048 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1049 "[x00][x00][x03][x03][x0C][x0C]00[x0C][x0C][x03][x03][x00][x00][x0F]"
+1050 ├"[x0F]333333[x03][x03]"
+1051 53
+1052 328
+1053 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1054 RTN
+1055 LBL 60                    'status text "Thinking..."
+1056 "[x00][x00][x03][x03][x03][x03][xFF][xFF][x03][x03][x03][x03][x00][x00][xFF]"
+1057 ├"[xFF][xC0][xC0]0000[xC0][xC0][x00][x00][x00][x00]0"
+1058 ├"0[xF3][xF3][x00][x00][x00][x00][x00][x00][xF0][xF0][xC0][xC0]"
+1059 45
+1060 244
+1061 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1062 "0000[xC0][xC0][x00][x00][xFF][xFF][x00][x00][xC0][xC0]0"
+1063 ├"0[x00][x00][x00][x00][x00][x00]00[xF3][xF3][x00][x00][x00]"
+1064 ├"[x00][x00][x00][xF0][xF0][xC0][xC0]0000[xC0][xC0]"
+1065 45
+1066 286
+1067 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1068 "[x00][x00][xF0][xF0][x0C][x0C][x0C][x0C][x0C][x0C][xFC][xFC][x00][x00][x00]"
+1069 ├"[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]"
+1070 ├"[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]"
+1071 45
+1072 328
+1073 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1074 "[x00][x00][x00][x00][x00][x00]"
+1075 45
+1076 370
+1077 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1078 "[x00][x00][x00][x00][x00][x00]??[x00][x00][x00][x00][x00][x00]?"
+1079 ├"?[x00][x00][x00][x00][x00][x00]??[x00][x00][x00][x00]0"
+1080 ├"0??00[x00][x00][x00][x00]??[x00][x00]"
+1081 53
+1082 244
+1083 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1084 "[x00][x00][x00][x00]??[x00][x00]??[x03][x03][x0C][x0C]0"
+1085 ├"0[x00][x00][x00][x00][x00][x00]00??00[x00]"
+1086 ├"[x00][x00][x00]??[x00][x00][x00][x00][x00][x00]??"
+1087 53
+1088 286
+1089 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1090 "[x00][x00][x00][x00]333333[x0F][x0F][x00][x00][x00]"
+1091 ├"[x00][x00][x00]00[x00][x00][x00][x00][x00][x00][x00][x00][x00]"
+1092 ├"[x00]00[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]"
+1093 53
+1094 328
+1095 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1096 "00[x00][x00][x00][x00]"
+1097 53
+1098 370
+1099 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1100 RTN
+1101 LBL 61                    'status text "Illegal move"
+1102 "[x00][x00][x00][x00][x03][x03][xFF][xFF][x03][x03][x00][x00][x00][x00][x00]"
+1103 ├"[x00][x03][x03][xFF][xFF][x00][x00][x00][x00][x00][x00][x00][x00][x03]"
+1104 ├"[x03][xFF][xFF][x00][x00][x00][x00][x00][x00][xC0][xC0]00"
+1105 45
+1106 244
+1107 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1108 "0000[xC0][xC0][x00][x00][xF0][xF0][x0C][x0C][x0C][x0C][x0C]"
+1109 ├"[x0C][xFC][xFC][x00][x00][x00][x00]000000[xC0]"
+1110 ├"[xC0][x00][x00][x00][x00][x03][x03][xFF][xFF][x00][x00][x00][x00]"
+1111 45
+1112 286
+1113 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1114 "[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][xF0]"
+1115 ├"[xF0]00[xC0][xC0]00[xC0][xC0][x00][x00][xC0][xC0]0"
+1116 ├"00000[xC0][xC0][x00][x00][xF0][xF0][x00][x00]"
+1117 45
+1118 328
+1119 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1120 "[x00][x00][x00][x00][xF0][xF0][x00][x00][xC0][xC0]00000"
+1121 ├"0[xC0][xC0]"
+1122 45
+1123 370
+1124 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1125 "[x00][x00][x00][x00]00??00[x00][x00][x00][x00][x00]"
+1126 ├"[x00]00??00[x00][x00][x00][x00][x00][x00]0"
+1127 ├"0??00[x00][x00][x00][x00][x0F][x0F]33"
+1128 53
+1129 244
+1130 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1131 "3333[x03][x03][x00][x00][x00][x00]33333"
+1132 ├"3[x0F][x0F][x00][x00][x0C][x0C]333333?"
+1133 ├"?[x00][x00][x00][x00]00??00[x00][x00]"
+1134 53
+1135 286
+1136 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1137 "[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]?"
+1138 ├"?[x00][x00][x03][x03][x00][x00]??[x00][x00][x0F][x0F]0"
+1139 ├"00000[x0F][x0F][x00][x00][x03][x03][x0C][x0C]"
+1140 53
+1141 328
+1142 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1143 "00[x0C][x0C][x03][x03][x00][x00][x0F][x0F]33333"
+1144 ├"3[x03][x03]"
+1145 53
+1146 370
+1147 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1148 RTN
+1149 LBL 62                    'status text "Check!"
+1150 "[x00][x00][xFC][xFC][x03][x03][x03][x03][x03][x03][x0C][x0C][x00][x00][xFF]"
+1151 ├"[xFF][xC0][xC0]0000[xC0][xC0][x00][x00][xC0][xC0]0"
+1152 ├"00000[xC0][xC0][x00][x00][xC0][xC0]00"
+1153 45
+1154 244
+1155 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1156 "0000[x00][x00][x00][x00][xFF][xFF][x00][x00][xC0][xC0]0"
+1157 ├"0[x00][x00][x00][x00][x00][x00][x00][x00][xFF][xFF][x00][x00][x00]"
+1158 ├"[x00]"
+1159 45
+1160 286
+1161 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1162 "[x00][x00][x0F][x0F]000000[x0C][x0C][x00][x00]?"
+1163 ├"?[x00][x00][x00][x00][x00][x00]??[x00][x00][x0F][x0F]3"
+1164 ├"33333[x03][x03][x00][x00][x0F][x0F]00"
+1165 53
+1166 244
+1167 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1168 "0000[x0C][x0C][x00][x00]??[x03][x03][x0C][x0C]0"
+1169 ├"0[x00][x00][x00][x00][x00][x00][x00][x00]33[x00][x00][x00]"
+1170 ├"[x00]"
+1171 53
+1172 286
+1173 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1174 RTN
+1175 LBL 63                    'status text "Mate: I win"
+1176 "[x00][x00][xFF][xFF][x0C][x0C][xF0][xF0][x0C][x0C][xFF][xFF][x00][x00][x00]"
+1177 ├"[x00]000000[xC0][xC0][x00][x00]00[xFF]"
+1178 ├"[xFF]00[x00][x00][x00][x00][x00][x00][xC0][xC0]00"
+1179 45
+1180 244
+1181 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1182 "0000[xC0][xC0][x00][x00][x00][x00][x00][x00][x0C][x0C][x00]"
+1183 ├"[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]"
+1184 ├"[x00][x00][x00][x00][x00][x03][x03][xFF][xFF][x03][x03][x00][x00]"
+1185 45
+1186 286
+1187 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1188 "[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][xF0]"
+1189 ├"[xF0][x00][x00][x00][x00][x00][x00][xF0][xF0][x00][x00][x00][x00]0"
+1190 ├"0[xF3][xF3][x00][x00][x00][x00][x00][x00][xF0][xF0][xC0][xC0]"
+1191 45
+1192 328
+1193 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1194 "0000[xC0][xC0]"
+1195 45
+1196 370
+1197 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1198 "[x00][x00]??[x00][x00][x00][x00][x00][x00]??[x00][x00][x0C]"
+1199 ├"[x0C]333333??[x00][x00][x00][x00][x0F]"
+1200 ├"[x0F]0000[x0C][x0C][x00][x00][x0F][x0F]33"
+1201 53
+1202 244
+1203 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1204 "3333[x03][x03][x00][x00][x00][x00][x00][x00][x0C][x0C][x00]"
+1205 ├"[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]"
+1206 ├"[x00][x00][x00][x00][x00]00??00[x00][x00]"
+1207 53
+1208 286
+1209 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1210 "[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x0F]"
+1211 ├"[x0F]00[x0F][x0F]00[x0F][x0F][x00][x00][x00][x00]0"
+1212 ├"0??00[x00][x00][x00][x00]??[x00][x00]"
+1213 53
+1214 328
+1215 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1216 "[x00][x00][x00][x00]??"
+1217 53
+1218 370
+1219 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1220 RTN
+1221 LBL 64                    'status text "Mate: you win"
+1222 "[x00][x00][xFF][xFF][x0C][x0C][xF0][xF0][x0C][x0C][xFF][xFF][x00][x00][x00]"
+1223 ├"[x00]000000[xC0][xC0][x00][x00]00[xFF]"
+1224 ├"[xFF]00[x00][x00][x00][x00][x00][x00][xC0][xC0]00"
+1225 45
+1226 244
+1227 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1228 "0000[xC0][xC0][x00][x00][x00][x00][x00][x00][x0C][x0C][x00]"
+1229 ├"[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]"
+1230 ├"[x00][x00][x00][xF0][xF0][x00][x00][x00][x00][x00][x00][xF0][xF0]"
+1231 45
+1232 286
+1233 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1234 "[x00][x00][xC0][xC0]000000[xC0][xC0][x00][x00][xF0]"
+1235 ├"[xF0][x00][x00][x00][x00][x00][x00][xF0][xF0][x00][x00][x00][x00][x00]"
+1236 ├"[x00][x00][x00][x00][x00][x00][x00][x00][x00][xF0][xF0][x00][x00]"
+1237 45
+1238 328
+1239 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1240 "[x00][x00][x00][x00][xF0][xF0][x00][x00][x00][x00]00[xF3][xF3][x00]"
+1241 ├"[x00][x00][x00][x00][x00][xF0][xF0][xC0][xC0]0000[xC0]"
+1242 ├"[xC0]"
+1243 45
+1244 370
+1245 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1246 "[x00][x00]??[x00][x00][x00][x00][x00][x00]??[x00][x00][x0C]"
+1247 ├"[x0C]333333??[x00][x00][x00][x00][x0F]"
+1248 ├"[x0F]0000[x0C][x0C][x00][x00][x0F][x0F]33"
+1249 53
+1250 244
+1251 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1252 "3333[x03][x03][x00][x00][x00][x00][x00][x00][x0C][x0C][x00]"
+1253 ├"[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]"
+1254 ├"[x00][x00][x00][x00][x00]333333[x0F][x0F]"
+1255 53
+1256 286
+1257 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1258 "[x00][x00][x0F][x0F]000000[x0F][x0F][x00][x00][x0F]"
+1259 ├"[x0F]0000[x0C][x0C]??[x00][x00][x00][x00][x00]"
+1260 ├"[x00][x00][x00][x00][x00][x00][x00][x00][x00][x0F][x0F]00"
+1261 53
+1262 328
+1263 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1264 "[x0F][x0F]00[x0F][x0F][x00][x00][x00][x00]00??0"
+1265 ├"0[x00][x00][x00][x00]??[x00][x00][x00][x00][x00][x00]?"
+1266 ├"?"
+1267 53
+1268 370
+1269 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1270 RTN
+1271 LBL 65                    'status text "Stalemate"
+1272 "[x00][x00]<<[xC3][xC3][xC3][xC3][xC3][xC3][x03][x03][x00][x00]0"
+1273 ├"0[xFF][xFF]00[x00][x00][x00][x00][x00][x00][x00][x00]0"
+1274 ├"00000[xC0][xC0][x00][x00][x00][x00][x03][x03]"
+1275 45
+1276 244
+1277 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1278 CLA
+1279 ├"[xFF][xFF][x00][x00][x00][x00][x00][x00][xC0][xC0]0000"
+1280 ├"00[xC0][xC0][x00][x00][xF0][xF0]00[xC0][xC0]00"
+1281 ├"[xC0][xC0][x00][x00][x00][x00]000000[xC0][xC0]"
+1282 45
+1283 286
+1284 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1285 "[x00][x00]00[xFF][xFF]00[x00][x00][x00][x00][x00][x00][xC0]"
+1286 ├"[xC0]000000[xC0][xC0]"
+1287 45
+1288 328
+1289 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1290 "[x00][x00]00000000[x0F][x0F][x00][x00][x00]"
+1291 ├"[x00][x0F][x0F]0000[x0C][x0C][x00][x00][x0C][x0C]3"
+1292 ├"33333??[x00][x00][x00][x00]00"
+1293 53
+1294 244
+1295 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1296 "??00[x00][x00][x00][x00][x0F][x0F]33333"
+1297 ├"3[x03][x03][x00][x00]??[x00][x00][x03][x03][x00][x00]?"
+1298 ├"?[x00][x00][x0C][x0C]333333??"
+1299 53
+1300 286
+1301 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1302 "[x00][x00][x00][x00][x0F][x0F]0000[x0C][x0C][x00][x00][x0F]"
+1303 ├"[x0F]333333[x03][x03]"
+1304 53
+1305 328
+1306 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1307 RTN
+1308 LBL 66                    'status text "Wrong piece"
+1309 "[x00][x00][xFF][xFF][x00][x00][xC0][xC0][x00][x00][xFF][xFF][x00][x00][xF0]"
+1310 ├"[xF0][xC0][xC0]0000[xC0][xC0][x00][x00][xC0][xC0]0"
+1311 ├"00000[xC0][xC0][x00][x00][xF0][xF0][xC0][xC0]"
+1312 45
+1313 244
+1314 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1315 "0000[xC0][xC0][x00][x00][xF0][xF0][x0C][x0C][x0C][x0C][x0C]"
+1316 ├"[x0C][xFC][xFC][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]"
+1317 ├"[x00][x00][x00][xF0][xF0]000000[xC0][xC0]"
+1318 45
+1319 286
+1320 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1321 "[x00][x00][x00][x00]00[xF3][xF3][x00][x00][x00][x00][x00][x00][xC0]"
+1322 ├"[xC0]000000[xC0][xC0][x00][x00][xC0][xC0]0"
+1323 ├"00000[x00][x00][x00][x00][xC0][xC0]00"
+1324 45
+1325 328
+1326 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1327 "0000[xC0][xC0]"
+1328 45
+1329 370
+1330 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1331 "[x00][x00]??[x0C][x0C][x03][x03][x0C][x0C]??[x00][x00]?"
+1332 ├"?[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x0F][x0F]0"
+1333 ├"00000[x0F][x0F][x00][x00]??[x00][x00]"
+1334 53
+1335 244
+1336 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1337 "[x00][x00][x00][x00]??[x00][x00][x00][x00]33333"
+1338 ├"3[x0F][x0F][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]"
+1339 ├"[x00][x00][x00]??[x03][x03][x03][x03][x03][x03][x00][x00]"
+1340 53
+1341 286
+1342 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1343 "[x00][x00][x00][x00]00??00[x00][x00][x00][x00][x0F]"
+1344 ├"[x0F]333333[x03][x03][x00][x00][x0F][x0F]0"
+1345 ├"00000[x0C][x0C][x00][x00][x0F][x0F]33"
+1346 53
+1347 328
+1348 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1349 "3333[x03][x03]"
+1350 53
+1351 370
+1352 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1353 RTN
+1354 LBL 67                    'build glyph tables, reset clocks
+1355 1033
+1356 STO 03                    'temp / pointer
+1357 "[x00][x18]$<[x00]"
+1358 ASTO IND 03
+1359 1
+1360 STO+ 03                   'temp / pointer
+1361 "[x00]>$[x18][x00]"
+1362 ASTO IND 03
+1363 1
+1364 STO+ 03                   'temp / pointer
+1365 "[x00][x18]$$[x00]"
+1366 ASTO IND 03
+1367 1
+1368 STO+ 03                   'temp / pointer
+1369 "[x00][x18]$>[x00]"
+1370 ASTO IND 03
+1371 1
+1372 STO+ 03                   'temp / pointer
+1373 "[x00][x18],([x00]"
+1374 ASTO IND 03
+1375 1
+1376 STO+ 03                   'temp / pointer
+1377 "[x00]<[LF][x02][x00]"
+1378 ASTO IND 03
+1379 1
+1380 STO+ 03                   'temp / pointer
+1381 "[x00]$*[x1E][x00]"
+1382 ASTO IND 03
+1383 1
+1384 STO+ 03                   'temp / pointer
+1385 "[x00]>[x04]8[x00]"
+1386 ASTO IND 03
+1387 1
+1388 STO+ 03                   'temp / pointer
+1389 "[x00]$> [x00]"
+1390 ASTO IND 03
+1391 1
+1392 STO+ 03                   'temp / pointer
+1393 "[x00]2*$[x00]"
+1394 ASTO IND 03
+1395 1
+1396 STO+ 03                   'temp / pointer
+1397 "[x00][x22]*[x14][x00]"
+1398 ASTO IND 03
+1399 1
+1400 STO+ 03                   'temp / pointer
+1401 "[x00][x0E][x08]>[x00]"
+1402 ASTO IND 03
+1403 1
+1404 STO+ 03                   'temp / pointer
+1405 "[x00].*[x12][x00]"
+1406 ASTO IND 03
+1407 1
+1408 STO+ 03                   'temp / pointer
+1409 "[x00]<*:[x00]"
+1410 ASTO IND 03
+1411 1
+1412 STO+ 03                   'temp / pointer
+1413 "[x00][x02]:[x06][x00]"
+1414 ASTO IND 03
+1415 1
+1416 STO+ 03                   'temp / pointer
+1417 "[x00]>*>[x00]"
+1418 ASTO IND 03
+1419 1
+1420 STO+ 03                   'temp / pointer
+1421 "[x00][x00][x00][x00]00"
+1422 ASTO IND 03
+1423 1
+1424 STO+ 03                   'temp / pointer
+1425 "0000[xC0][xC0]"
+1426 ASTO IND 03
+1427 1
+1428 STO+ 03                   'temp / pointer
+1429 "[x00][x00][x0C][x0C]33"
+1430 ASTO IND 03
+1431 1
+1432 STO+ 03                   'temp / pointer
+1433 "3333??"
+1434 ASTO IND 03
+1435 1
+1436 STO+ 03                   'temp / pointer
+1437 "[x00][x00][xFF][xFF][xC0][xC0]"
+1438 ASTO IND 03
+1439 1
+1440 STO+ 03                   'temp / pointer
+1441 "0000[xC0][xC0]"
+1442 ASTO IND 03
+1443 1
+1444 STO+ 03                   'temp / pointer
+1445 "[x00][x00]??00"
+1446 ASTO IND 03
+1447 1
+1448 STO+ 03                   'temp / pointer
+1449 "0000[x0F][x0F]"
+1450 ASTO IND 03
+1451 1
+1452 STO+ 03                   'temp / pointer
+1453 "[x00][x00][xC0][xC0]00"
+1454 ASTO IND 03
+1455 1
+1456 STO+ 03                   'temp / pointer
+1457 "0000[x00][x00]"
+1458 ASTO IND 03
+1459 1
+1460 STO+ 03                   'temp / pointer
+1461 "[x00][x00][x0F][x0F]00"
+1462 ASTO IND 03
+1463 1
+1464 STO+ 03                   'temp / pointer
+1465 "0000[x0C][x0C]"
+1466 ASTO IND 03
+1467 1
+1468 STO+ 03                   'temp / pointer
+1469 "[x00][x00][xC0][xC0]00"
+1470 ASTO IND 03
+1471 1
+1472 STO+ 03                   'temp / pointer
+1473 "00[xC0][xC0][xFF][xFF]"
+1474 ASTO IND 03
+1475 1
+1476 STO+ 03                   'temp / pointer
+1477 "[x00][x00][x0F][x0F]00"
+1478 ASTO IND 03
+1479 1
+1480 STO+ 03                   'temp / pointer
+1481 "0000??"
+1482 ASTO IND 03
+1483 1
+1484 STO+ 03                   'temp / pointer
+1485 "[x00][x00][xC0][xC0]00"
+1486 ASTO IND 03
+1487 1
+1488 STO+ 03                   'temp / pointer
+1489 "0000[xC0][xC0]"
+1490 ASTO IND 03
+1491 1
+1492 STO+ 03                   'temp / pointer
+1493 "[x00][x00][x0F][x0F]33"
+1494 ASTO IND 03
+1495 1
+1496 STO+ 03                   'temp / pointer
+1497 "3333[x03][x03]"
+1498 ASTO IND 03
+1499 1
+1500 STO+ 03                   'temp / pointer
+1501 "[x00][x00][xC0][xC0][xFC][xFC]"
+1502 ASTO IND 03
+1503 1
+1504 STO+ 03                   'temp / pointer
+1505 CLA
+1506 ├"[xC3][xC3][x03][x03][x0C][x0C]"
+1507 ASTO IND 03
+1508 1
+1509 STO+ 03                   'temp / pointer
+1510 "[x00][x00][x00][x00]??"
+1511 ASTO IND 03
+1512 1
+1513 STO+ 03                   'temp / pointer
+1514 "[x00][x00][x00][x00][x00][x00]"
+1515 ASTO IND 03
+1516 1
+1517 STO+ 03                   'temp / pointer
+1518 "[x00][x00][xF0][xF0][x0C][x0C]"
+1519 ASTO IND 03
+1520 1
+1521 STO+ 03                   'temp / pointer
+1522 "[x0C][x0C][x0C][x0C][xFC][xFC]"
+1523 ASTO IND 03
+1524 1
+1525 STO+ 03                   'temp / pointer
+1526 "[x00][x00][x00][x00]33"
+1527 ASTO IND 03
+1528 1
+1529 STO+ 03                   'temp / pointer
+1530 "3333[x0F][x0F]"
+1531 ASTO IND 03
+1532 1
+1533 STO+ 03                   'temp / pointer
+1534 "[x00][x00][xFF][xFF][xC0][xC0]"
+1535 ASTO IND 03
+1536 1
+1537 STO+ 03                   'temp / pointer
+1538 "0000[xC0][xC0]"
+1539 ASTO IND 03
+1540 1
+1541 STO+ 03                   'temp / pointer
+1542 "[x00][x00]??[x00][x00]"
+1543 ASTO IND 03
+1544 1
+1545 STO+ 03                   'temp / pointer
+1546 "[x00][x00][x00][x00]??"
+1547 ASTO IND 03
+1548 1
+1549 STO+ 03                   'temp / pointer
+1550 "[x00][x00][x00][x00][x0C][x0C]"
+1551 ASTO IND 03
+1552 1
+1553 STO+ 03                   'temp / pointer
+1554 CLA
+1555 ├"[xFF][xFF][x00][x00][x00][x00]"
+1556 ASTO IND 03
+1557 1
+1558 STO+ 03                   'temp / pointer
+1559 "[x00][x00][x00][x00]00"
+1560 ASTO IND 03
+1561 1
+1562 STO+ 03                   'temp / pointer
+1563 "??00[x00][x00]"
+1564 ASTO IND 03
+1565 1
+1566 STO+ 03                   'temp / pointer
+1567 "[x00][x00][x0C][x0C][x03][x03]"
+1568 ASTO IND 03
+1569 1
+1570 STO+ 03                   'temp / pointer
+1571 "[x03][x03][xC3][xC3]<<"
+1572 ASTO IND 03
+1573 1
+1574 STO+ 03                   'temp / pointer
+1575 "[x00][x00]00<<"
+1576 ASTO IND 03
+1577 1
+1578 STO+ 03                   'temp / pointer
+1579 "330000"
+1580 ASTO IND 03
+1581 1
+1582 STO+ 03                   'temp / pointer
+1583 "[x00][x00][x03][x03][xC3][xC3]"
+1584 ASTO IND 03
+1585 1
+1586 STO+ 03                   'temp / pointer
+1587 CLA
+1588 ├"[xC3][xC3][xC3][xC3]<<"
+1589 ASTO IND 03
+1590 1
+1591 STO+ 03                   'temp / pointer
+1592 "[x00][x00]0000"
+1593 ASTO IND 03
+1594 1
+1595 STO+ 03                   'temp / pointer
+1596 "0000[x0F][x0F]"
+1597 ASTO IND 03
+1598 1
+1599 STO+ 03                   'temp / pointer
+1600 "[x00][x00][xC0][xC0]00"
+1601 ASTO IND 03
+1602 1
+1603 STO+ 03                   'temp / pointer
+1604 "[x0C][x0C][xFF][xFF][x00][x00]"
+1605 ASTO IND 03
+1606 1
+1607 STO+ 03                   'temp / pointer
+1608 "[x00][x00][x03][x03][x03][x03]"
+1609 ASTO IND 03
+1610 1
+1611 STO+ 03                   'temp / pointer
+1612 "[x03][x03]??[x03][x03]"
+1613 ASTO IND 03
+1614 1
+1615 STO+ 03                   'temp / pointer
+1616 "[x00][x00]??33"
+1617 ASTO IND 03
+1618 1
+1619 STO+ 03                   'temp / pointer
+1620 "3333[xC3][xC3]"
+1621 ASTO IND 03
+1622 1
+1623 STO+ 03                   'temp / pointer
+1624 "[x00][x00][x0C][x0C]00"
+1625 ASTO IND 03
+1626 1
+1627 STO+ 03                   'temp / pointer
+1628 "0000[x0F][x0F]"
+1629 ASTO IND 03
+1630 1
+1631 STO+ 03                   'temp / pointer
+1632 "[x00][x00][xF0][xF0][xCC][xCC]"
+1633 ASTO IND 03
+1634 1
+1635 STO+ 03                   'temp / pointer
+1636 CLA
+1637 ├"[xC3][xC3][xC3][xC3][x00][x00]"
+1638 ASTO IND 03
+1639 1
+1640 STO+ 03                   'temp / pointer
+1641 "[x00][x00][x0F][x0F]00"
+1642 ASTO IND 03
+1643 1
+1644 STO+ 03                   'temp / pointer
+1645 "0000[x0F][x0F]"
+1646 ASTO IND 03
+1647 1
+1648 STO+ 03                   'temp / pointer
+1649 "[x00][x00][x03][x03][x03][x03]"
+1650 ASTO IND 03
+1651 1
+1652 STO+ 03                   'temp / pointer
+1653 CLA
+1654 ├"[xC3][xC3]33[x0F][x0F]"
+1655 ASTO IND 03
+1656 1
+1657 STO+ 03                   'temp / pointer
+1658 "[x00][x00][x00][x00]??"
+1659 ASTO IND 03
+1660 1
+1661 STO+ 03                   'temp / pointer
+1662 "[x00][x00][x00][x00][x00][x00]"
+1663 ASTO IND 03
+1664 1
+1665 STO+ 03                   'temp / pointer
+1666 "[x00][x00]<<[xC3][xC3]"
+1667 ASTO IND 03
+1668 1
+1669 STO+ 03                   'temp / pointer
+1670 CLA
+1671 ├"[xC3][xC3][xC3][xC3]<<"
+1672 ASTO IND 03
+1673 1
+1674 STO+ 03                   'temp / pointer
+1675 "[x00][x00][x0F][x0F]00"
+1676 ASTO IND 03
+1677 1
+1678 STO+ 03                   'temp / pointer
+1679 "0000[x0F][x0F]"
+1680 ASTO IND 03
+1681 1
+1682 STO+ 03                   'temp / pointer
+1683 CF 04                     'flag: game over
+1684 CF 08                     'flag: castling input retried
+1685 RTN
+1686 LBL 68                    'draw sprite R13
+1687 RCL 13                    'temp / sprite code / capture key
+1688 5
+1689 X=Y?
+1690 GTO 74                    '-> sprite: black P
+1691 R↓
+1692 7
+1693 X=Y?
+1694 GTO 75                    '-> sprite: white P
+1695 R↓
+1696 0
+1697 X=Y?
+1698 GTO 69                    '-> sprite: black K
+1699 R↓
+1700 1
+1701 X=Y?
+1702 GTO 70                    '-> sprite: black Q
+1703 R↓
+1704 2
+1705 X=Y?
+1706 GTO 71                    '-> sprite: black R
+1707 R↓
+1708 3
+1709 X=Y?
+1710 GTO 72                    '-> sprite: black B
+1711 R↓
+1712 4
+1713 X=Y?
+1714 GTO 73                    '-> sprite: black N
+1715 R↓
+1716 8
+1717 X=Y?
+1718 GTO 76                    '-> sprite: white N
+1719 R↓
+1720 9
+1721 X=Y?
+1722 GTO 77                    '-> sprite: white B
+1723 R↓
+1724 10
+1725 X=Y?
+1726 GTO 78                    '-> sprite: white R
+1727 R↓
+1728 11
+1729 X=Y?
+1730 GTO 79                    '-> sprite: white Q
+1731 R↓
+1732 12
+1733 X=Y?
+1734 GTO 80                    '-> sprite: white K
+1735 R↓
+1736 26
+1737 X=Y?
+1738 GTO 83                    '-> sprite: cursor frame
+1739 R↓
+1740 27
+1741 X=Y?
+1742 GTO 84                    '-> sprite: last-move corners
+1743 R↓
+1744 GTO 85                    '-> sprite: selected piece
+1745 LBL 69                    'sprite: black K
+1746 "@[xE0][xE0]@"
+1747 RCL 51                    'draw row (y)
+1748 RCL 52                    'draw column (x)
+1749 13
+1750 +
+1751 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1752 "p[xF8][xF8][xF8][xF8][xF6][xF7][xFF][xFF][xFF][xFF][xF7][xF6][xF8][xF8]"
+1753 ├"[xF8][xF8]`"
+1754 RCL 51                    'draw row (y)
+1755 8
+1756 +
+1757 RCL 52                    'draw column (x)
+1758 6
+1759 +
+1760 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1761 "as[x7F][x7F][x7F][x7F][x7F][x7F][x7F][x7F][x7F][x7F]sa"
+1762 RCL 51                    'draw row (y)
+1763 16
+1764 +
+1765 RCL 52                    'draw column (x)
+1766 8
+1767 +
+1768 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1769 RTN
+1770 LBL 70                    'sprite: black Q
+1771 CLA
+1772 ├"[xC0][xC0][x00][x00][x00][x00][x00][xC0][xC0][x00][x00][x00][x00][x00]"
+1773 ├"[xC0][xC0]"
+1774 RCL 51                    'draw row (y)
+1775 RCL 52                    'draw column (x)
+1776 7
+1777 +
+1778 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1779 "[x0F]~[xF8][xF0][xF8][xFF][xFF][xFF][xFF][xF8][xF0][xF8]~[x0F]"
+1780 RCL 51                    'draw row (y)
+1781 8
+1782 +
+1783 RCL 52                    'draw column (x)
+1784 8
+1785 +
+1786 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1787 "`px}[x7F][x7F][x7F][x7F][x7F][x7F][x7F][x7F]}xp"
+1788 ├"`"
+1789 RCL 51                    'draw row (y)
+1790 16
+1791 +
+1792 RCL 52                    'draw column (x)
+1793 7
+1794 +
+1795 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1796 RTN
+1797 LBL 71                    'sprite: black R
+1798 CLA
+1799 ├"[xC0][xC0][xC0][x00][x00][xC0][xC0][xC0][xC0][x00][x00][xC0][xC0][xC0]"
+1800 RCL 51                    'draw row (y)
+1801 RCL 52                    'draw column (x)
+1802 8
+1803 +
+1804 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1805 "[x07][x0F][xFF][xFE][xFE][xFF][xFF][xFF][xFF][xFE][xFE][xFF][x0F][x07]"
+1806 RCL 51                    'draw row (y)
+1807 8
+1808 +
+1809 RCL 52                    'draw column (x)
+1810 8
+1811 +
+1812 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1813 "`px[x7F][x7F][x7F][x7F][x7F][x7F][x7F][x7F][x7F][x7F]xp"
+1814 ├"`"
+1815 RCL 51                    'draw row (y)
+1816 16
+1817 +
+1818 RCL 52                    'draw column (x)
+1819 7
+1820 +
+1821 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1822 RTN
+1823 LBL 72                    'sprite: black B
+1824 CLA
+1825 ├"[x80][xC0][xE0][xE0][xC0][x80]"
+1826 RCL 51                    'draw row (y)
 1827 RCL 52                    'draw column (x)
-1828 8
+1828 12
 1829 +
 1830 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1831 RTN
-1832 LBL 69                    'sprite: black K on dark
-1833 "U[x00]U[x00]U[x00][x15]@[xE5][xE0]E[x00]U[x00]U"
-1834 ├"[x00]U[x00]U[x00]U[x00]U"
-1835 RCL 51                    'draw row (y)
-1836 RCL 52                    'draw column (x)
-1837 6
-1838 +
-1839 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1840 "U[x00]U[x00]U[x00]q[xF8][xF9][xF8][xF8][xF6][xF7][xFF][xFF]"
-1841 ├"[xFF][xFF][xF7][xF6][xF8][xF9][xF8][xF9]`[x05][x00]U[x00]U"
-1842 RCL 51                    'draw row (y)
-1843 8
-1844 +
-1845 RCL 52                    'draw column (x)
+1831 "[x1C]?w[xFB][xFD][xFE][xFF][x7F]?[x1C]"
+1832 RCL 51                    'draw row (y)
+1833 8
+1834 +
+1835 RCL 52                    'draw column (x)
+1836 10
+1837 +
+1838 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1839 "``pr[x7F][x7F][x7F][x7F][x7F][x7F]rp``"
+1840 RCL 51                    'draw row (y)
+1841 16
+1842 +
+1843 RCL 52                    'draw column (x)
+1844 8
+1845 +
 1846 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1847 "U[x00]U[x00]U[x00]T[x00]as[x7F][x7F][x7F][x7F][x7F]"
-1848 ├"[x7F][x7F][x7F][x7F][x7F]sa[x04][x00]U[x00]U[x00]U"
-1849 RCL 51                    'draw row (y)
-1850 16
-1851 +
+1847 RTN
+1848 LBL 73                    'sprite: black N
+1849 CLA
+1850 ├"[x80][xC0][x80][x80][xC0][x80][x80][x80]"
+1851 RCL 51                    'draw row (y)
 1852 RCL 52                    'draw column (x)
-1853 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1854 "[x15][x00][x15][x00][x15][x00][x15][x00][x15][x00][x15][x00][x15][x00][x15]"
-1855 ├"[x00][x15][x00][x15][x00][x15][x00][x15][x00][x15]"
-1856 RCL 51                    'draw row (y)
-1857 24
-1858 +
-1859 RCL 52                    'draw column (x)
-1860 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1861 RTN
-1862 LBL 70                    'sprite: black Q on light
-1863 CLA
-1864 ├"[xC0][xC0][x00][x00][x00][x00][x00][xC0][xC0][x00][x00][x00][x00][x00]"
-1865 ├"[xC0][xC0]"
-1866 RCL 51                    'draw row (y)
-1867 RCL 52                    'draw column (x)
-1868 7
-1869 +
-1870 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1871 "[x0F]~[xF8][xF0][xF8][xFF][xFF][xFF][xFF][xF8][xF0][xF8]~[x0F]"
-1872 RCL 51                    'draw row (y)
-1873 8
-1874 +
-1875 RCL 52                    'draw column (x)
-1876 8
-1877 +
-1878 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1879 "`px}[x7F][x7F][x7F][x7F][x7F][x7F][x7F][x7F]}xp"
-1880 ├"`"
-1881 RCL 51                    'draw row (y)
-1882 16
+1853 11
+1854 +
+1855 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1856 "0x[xFC][xFE][x7F][x7F]?[xBF][xFF][xFB][xFF][xFF][xFF][xFF][xFE]"
+1857 ├"[xF0][xC0]"
+1858 RCL 51                    'draw row (y)
+1859 8
+1860 +
+1861 RCL 52                    'draw column (x)
+1862 6
+1863 +
+1864 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1865 CLA
+1866 ├"[xC0][xE0][xFC][xFE][xFF][xFF][xFF][xFF][xFF][xFF][xFF][xFF][xFF][xE3]"
+1867 ├"[xC1]"
+1868 RCL 51                    'draw row (y)
+1869 16
+1870 +
+1871 RCL 52                    'draw column (x)
+1872 8
+1873 +
+1874 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1875 RTN
+1876 LBL 74                    'sprite: black P
+1877 "@[xEE][xFF][xFF][xFF][xFF][xEE]@"
+1878 RCL 51                    'draw row (y)
+1879 8
+1880 +
+1881 RCL 52                    'draw column (x)
+1882 11
 1883 +
-1884 RCL 52                    'draw column (x)
-1885 7
-1886 +
-1887 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1888 RTN
-1889 LBL 71                    'sprite: black Q on dark
-1890 "[x15][xC0][xD5][x00]U[x00]U[x00][xD5][xC0][x15][x00]U[x00][x15]"
-1891 ├"[xC0][xD5][x00]U[x00]U[x00]U"
-1892 RCL 51                    'draw row (y)
-1893 RCL 52                    'draw column (x)
-1894 6
-1895 +
-1896 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1897 "U[x00]U[x00]U[x00]T[x00][x0F]~[xF8][xF0][xF8][xFF][xFF]"
-1898 ├"[xFF][xFF][xF8][xF1][xF8]~[x0F]@[x00]U[x00]U[x00]U"
-1899 RCL 51                    'draw row (y)
-1900 8
+1884 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1885 "`x|~[x7F][x7F][x7F][x7F][x7F][x7F]~|x`"
+1886 RCL 51                    'draw row (y)
+1887 16
+1888 +
+1889 RCL 52                    'draw column (x)
+1890 8
+1891 +
+1892 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1893 RTN
+1894 LBL 75                    'sprite: white P
+1895 "@[xAE][x11][x01][x01][x11][xAE]@"
+1896 RCL 51                    'draw row (y)
+1897 8
+1898 +
+1899 RCL 52                    'draw column (x)
+1900 11
 1901 +
-1902 RCL 52                    'draw column (x)
-1903 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1904 "U[x00]U[x00]U[x00][x05]`qx}[x7F][x7F][x7F][x7F]"
-1905 ├"[x7F][x7F][x7F][x7F]}xpe[x00]U[x00]U[x00]U"
-1906 RCL 51                    'draw row (y)
-1907 16
-1908 +
-1909 RCL 52                    'draw column (x)
+1902 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1903 "`XDBA@@@@ABDX`"
+1904 RCL 51                    'draw row (y)
+1905 16
+1906 +
+1907 RCL 52                    'draw column (x)
+1908 8
+1909 +
 1910 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1911 "[x15][x00][x15][x00][x15][x00][x15][x00][x15][x00][x15][x00][x15][x00][x15]"
-1912 ├"[x00][x15][x00][x15][x00][x15][x00][x15][x00][x15]"
-1913 RCL 51                    'draw row (y)
-1914 24
-1915 +
+1911 RTN
+1912 LBL 76                    'sprite: white N
+1913 CLA
+1914 ├"[x80]@[x80][x80]@[x80][x80][x80]"
+1915 RCL 51                    'draw row (y)
 1916 RCL 52                    'draw column (x)
-1917 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1918 RTN
-1919 LBL 72                    'sprite: black R on light
-1920 CLA
-1921 ├"[xC0][xC0][xC0][x00][x00][xC0][xC0][xC0][xC0][x00][x00][xC0][xC0][xC0]"
+1917 11
+1918 +
+1919 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1920 "0H[x84][x82]A@ [xA0]D[LF][x04][x00][x00][x01][x0E]"
+1921 ├"0[xC0]"
 1922 RCL 51                    'draw row (y)
-1923 RCL 52                    'draw column (x)
-1924 8
-1925 +
-1926 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1927 "[x07][x0F][xFF][xFE][xFE][xFF][xFF][xFF][xFF][xFE][xFE][xFF][x0F][x07]"
-1928 RCL 51                    'draw row (y)
-1929 8
-1930 +
-1931 RCL 52                    'draw column (x)
-1932 8
-1933 +
-1934 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1935 "`px[x7F][x7F][x7F][x7F][x7F][x7F][x7F][x7F][x7F][x7F]xp"
-1936 ├"`"
-1937 RCL 51                    'draw row (y)
-1938 16
-1939 +
-1940 RCL 52                    'draw column (x)
-1941 7
-1942 +
-1943 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1944 RTN
-1945 LBL 73                    'sprite: black R on dark
-1946 "U[x00][xD5][xC0][xD5][x00][x15][xC0][xD5][xC0][xD5][x00][x15][xC0][xD5]"
-1947 ├"[xC0][x15][x00]U[x00]U[x00]U"
-1948 RCL 51                    'draw row (y)
-1949 RCL 52                    'draw column (x)
-1950 6
+1923 8
+1924 +
+1925 RCL 52                    'draw column (x)
+1926 6
+1927 +
+1928 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1929 CLA
+1930 ├"[xC0][xA0][x9C][x82][x81][x80][x80][x80][x80][x80][x80][x80][x9C][xA2]"
+1931 ├"[xC1]"
+1932 RCL 51                    'draw row (y)
+1933 16
+1934 +
+1935 RCL 52                    'draw column (x)
+1936 8
+1937 +
+1938 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1939 RTN
+1940 LBL 77                    'sprite: white B
+1941 CLA
+1942 ├"[x80]@ [xA0]@[x80]"
+1943 RCL 51                    'draw row (y)
+1944 RCL 52                    'draw column (x)
+1945 12
+1946 +
+1947 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1948 "[x1C]+T[x8A][x05][x02][x81]@#[x1C]"
+1949 RCL 51                    'draw row (y)
+1950 8
 1951 +
-1952 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1953 "U[x00]U[x00]U[x00]U[x00]G[x0F][xFF][xFE][xFE][xFF][xFF]"
-1954 ├"[xFF][xFF][xFE][xFE][xFF][x0F][x07]P[x00]U[x00]U[x00]U"
-1955 RCL 51                    'draw row (y)
-1956 8
-1957 +
-1958 RCL 52                    'draw column (x)
-1959 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1960 "U[x00]U[x00]U[x00][x05]`qx[x7F][x7F][x7F][x7F][x7F]"
-1961 ├"[x7F][x7F][x7F][x7F][x7F]xpe[x00]U[x00]U[x00]U"
-1962 RCL 51                    'draw row (y)
-1963 16
-1964 +
-1965 RCL 52                    'draw column (x)
-1966 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1967 "[x15][x00][x15][x00][x15][x00][x15][x00][x15][x00][x15][x00][x15][x00][x15]"
-1968 ├"[x00][x15][x00][x15][x00][x15][x00][x15][x00][x15]"
-1969 RCL 51                    'draw row (y)
-1970 24
+1952 RCL 52                    'draw column (x)
+1953 10
+1954 +
+1955 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1956 "``PRM@@@@MRP``"
+1957 RCL 51                    'draw row (y)
+1958 16
+1959 +
+1960 RCL 52                    'draw column (x)
+1961 8
+1962 +
+1963 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1964 RTN
+1965 LBL 78                    'sprite: white R
+1966 CLA
+1967 ├"[xC0]@[xC0][x00][x00][xC0]@@[xC0][x00][x00][xC0]@[xC0]"
+1968 RCL 51                    'draw row (y)
+1969 RCL 52                    'draw column (x)
+1970 8
 1971 +
-1972 RCL 52                    'draw column (x)
-1973 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1974 RTN
-1975 LBL 74                    'sprite: black B on light
-1976 CLA
-1977 ├"[x80][xC0][xE0][xE0][xC0][x80]"
-1978 RCL 51                    'draw row (y)
-1979 RCL 52                    'draw column (x)
-1980 12
-1981 +
-1982 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1983 "[x1C]?w[xFB][xFD][xFE][xFF][x7F]?[x1C]"
-1984 RCL 51                    'draw row (y)
-1985 8
-1986 +
-1987 RCL 52                    'draw column (x)
-1988 10
-1989 +
-1990 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1991 "``pr[x7F][x7F][x7F][x7F][x7F][x7F]rp``"
-1992 RCL 51                    'draw row (y)
-1993 16
-1994 +
-1995 RCL 52                    'draw column (x)
-1996 8
-1997 +
-1998 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-1999 RTN
-2000 LBL 75                    'sprite: black B on dark
-2001 "U[x00]U[x00]U[x00][x95][xC0][xE5][xE0][xC5][x80][x15][x00]U"
-2002 ├"[x00]U[x00]U[x00]U[x00]U"
-2003 RCL 51                    'draw row (y)
+1972 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1973 "[x07][x08][xF1][x02][x02][x01][x00][x00][x01][x02][x02][xF1][x08][x07]"
+1974 RCL 51                    'draw row (y)
+1975 8
+1976 +
+1977 RCL 52                    'draw column (x)
+1978 8
+1979 +
+1980 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1981 "`PHG@@@@@@@@GHP"
+1982 ├"`"
+1983 RCL 51                    'draw row (y)
+1984 16
+1985 +
+1986 RCL 52                    'draw column (x)
+1987 7
+1988 +
+1989 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+1990 RTN
+1991 LBL 79                    'sprite: white Q
+1992 CLA
+1993 ├"[xC0][xC0][x00][x00][x00][x00][x00][xC0][xC0][x00][x00][x00][x00][x00]"
+1994 ├"[xC0][xC0]"
+1995 RCL 51                    'draw row (y)
+1996 RCL 52                    'draw column (x)
+1997 7
+1998 +
+1999 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+2000 "[x0F]v[x88][x10][x08][x07][x00][x00][x07][x08][x10][x88]v[x0F]"
+2001 RCL 51                    'draw row (y)
+2002 8
+2003 +
 2004 RCL 52                    'draw column (x)
-2005 6
+2005 8
 2006 +
 2007 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2008 "U[x00]U[x00]U[x00]U[x00]U[x00][x1C]?w[xFB][xFD]"
-2009 ├"[xFE][xFF][x7F]?[x1C]A[x00]U[x00]U[x00]U[x00]U"
+2008 "`PHEB@@@@@@BEHP"
+2009 ├"`"
 2010 RCL 51                    'draw row (y)
-2011 8
+2011 16
 2012 +
 2013 RCL 52                    'draw column (x)
-2014 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2015 "U[x00]U[x00]U[x00]U[x00]e`pr[x7F][x7F][x7F]"
-2016 ├"[x7F][x7F][x7F]rpe`[x05][x00]U[x00]U[x00]U"
-2017 RCL 51                    'draw row (y)
-2018 16
-2019 +
-2020 RCL 52                    'draw column (x)
-2021 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2022 "[x15][x00][x15][x00][x15][x00][x15][x00][x15][x00][x15][x00][x15][x00][x15]"
-2023 ├"[x00][x15][x00][x15][x00][x15][x00][x15][x00][x15]"
-2024 RCL 51                    'draw row (y)
-2025 24
-2026 +
-2027 RCL 52                    'draw column (x)
-2028 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2029 RTN
-2030 LBL 76                    'sprite: black N on light
-2031 CLA
-2032 ├"[x80][xC0][x80][x80][xC0][x80][x80][x80]"
-2033 RCL 51                    'draw row (y)
-2034 RCL 52                    'draw column (x)
-2035 11
-2036 +
-2037 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2038 "0x[xFC][xFE][x7F][x7F]?[xBF][xFF][xFB][xFF][xFF][xFF][xFF][xFE]"
-2039 ├"[xF0][xC0]"
-2040 RCL 51                    'draw row (y)
-2041 8
-2042 +
-2043 RCL 52                    'draw column (x)
-2044 6
-2045 +
-2046 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2047 CLA
-2048 ├"[xC0][xE0][xFC][xFE][xFF][xFF][xFF][xFF][xFF][xFF][xFF][xFF][xFF][xE3]"
-2049 ├"[xC1]"
-2050 RCL 51                    'draw row (y)
-2051 16
-2052 +
-2053 RCL 52                    'draw column (x)
+2014 7
+2015 +
+2016 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+2017 RTN
+2018 LBL 80                    'sprite: white K
+2019 "@[xA0][xA0]@"
+2020 RCL 51                    'draw row (y)
+2021 RCL 52                    'draw column (x)
+2022 13
+2023 +
+2024 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+2025 "p[x88][x08][x08][x08][x16][x15][x09][x00][x00][x09][x15][x16][x08][x08]"
+2026 ├"[x08][x98]`"
+2027 RCL 51                    'draw row (y)
+2028 8
+2029 +
+2030 RCL 52                    'draw column (x)
+2031 6
+2032 +
+2033 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+2034 "aRL@@@@@@@@LRa"
+2035 RCL 51                    'draw row (y)
+2036 16
+2037 +
+2038 RCL 52                    'draw column (x)
+2039 8
+2040 +
+2041 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+2042 RTN
+2043 LBL 81                    'sprite: empty dark square
+2044 "U[x00]U[x00]U[x00]U[x00]U[x00]U[x00]U[x00]U"
+2045 ├"[x00]U[x00]U[x00]U[x00]U"
+2046 RCL 51                    'draw row (y)
+2047 RCL 52                    'draw column (x)
+2048 6
+2049 +
+2050 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+2051 "U[x00]U[x00]U[x00]U[x00]U[x00]U[x00]U[x00]U"
+2052 ├"[x00]U[x00]U[x00]U[x00]U[x00]U[x00]U[x00]U"
+2053 RCL 51                    'draw row (y)
 2054 8
 2055 +
-2056 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2057 RTN
-2058 LBL 77                    'sprite: black N on dark
-2059 "U[x00]U[x00][x15][x80][xD5][x80][x95][xC0][x95][x80][x95][x00]U"
-2060 ├"[x00]U[x00]U[x00]U[x00]U"
-2061 RCL 51                    'draw row (y)
-2062 RCL 52                    'draw column (x)
-2063 6
-2064 +
-2065 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2066 "U[x00]U[x00]U[x00]1x[xFC][xFE][x7F][x7F]?[xBF][xFF]"
-2067 ├"[xFB][xFF][xFF][xFF][xFF][xFE][xF0][xC5][x00]U[x00]U[x00]U"
-2068 RCL 51                    'draw row (y)
-2069 8
-2070 +
-2071 RCL 52                    'draw column (x)
-2072 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2073 "U[x00]U[x00]U[x00]U[x00][xC4][xE0][xFC][xFE][xFF][xFF][xFF]"
-2074 ├"[xFF][xFF][xFF][xFF][xFF][xFF][xE3][xC1][x00]U[x00]U[x00]U"
-2075 RCL 51                    'draw row (y)
-2076 16
-2077 +
-2078 RCL 52                    'draw column (x)
-2079 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2080 "[x15][x00][x15][x00][x15][x00][x15][x00][x14][x00][x14][x00][x14][x00][x14]"
-2081 ├"[x00][x14][x00][x14][x00][x14][x00][x14][x00][x15]"
-2082 RCL 51                    'draw row (y)
-2083 24
-2084 +
-2085 RCL 52                    'draw column (x)
-2086 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2087 RTN
-2088 LBL 78                    'sprite: black P on light
-2089 "@[xEE][xFF][xFF][xFF][xFF][xEE]@"
+2056 RCL 52                    'draw column (x)
+2057 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+2058 "U[x00]U[x00]U[x00]U[x00]U[x00]U[x00]U[x00]U"
+2059 ├"[x00]U[x00]U[x00]U[x00]U[x00]U[x00]U[x00]U"
+2060 RCL 51                    'draw row (y)
+2061 16
+2062 +
+2063 RCL 52                    'draw column (x)
+2064 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+2065 "[x15][x00][x15][x00][x15][x00][x15][x00][x15][x00][x15][x00][x15][x00][x15]"
+2066 ├"[x00][x15][x00][x15][x00][x15][x00][x15][x00][x15]"
+2067 RCL 51                    'draw row (y)
+2068 24
+2069 +
+2070 RCL 52                    'draw column (x)
+2071 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+2072 RTN
+2073 LBL 82                    'sprite: dark square round a piece
+2074 "[x05][x00][x05][x00][x05][x00][x05][x00][x05][x00][x05][x00][x05][x00][x05]"
+2075 ├"[x00][x05][x00][x05][x00]U[x00]U"
+2076 RCL 51                    'draw row (y)
+2077 RCL 52                    'draw column (x)
+2078 6
+2079 +
+2080 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+2081 "U[x00]U[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]"
+2082 ├"[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]U[x00]U"
+2083 RCL 51                    'draw row (y)
+2084 8
+2085 +
+2086 RCL 52                    'draw column (x)
+2087 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+2088 "U[x00]U[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]"
+2089 ├"[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]U[x00]U"
 2090 RCL 51                    'draw row (y)
-2091 8
+2091 16
 2092 +
 2093 RCL 52                    'draw column (x)
-2094 11
-2095 +
-2096 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2097 "`x|~[x7F][x7F][x7F][x7F][x7F][x7F]~|x`"
-2098 RCL 51                    'draw row (y)
-2099 16
-2100 +
-2101 RCL 52                    'draw column (x)
-2102 8
-2103 +
-2104 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2105 RTN
-2106 LBL 79                    'sprite: black P on dark
-2107 "U[x00]U[x00]U[x00]U[x00]U[x00]U[x00]U[x00]U"
-2108 ├"[x00]U[x00]U[x00]U[x00]U"
-2109 RCL 51                    'draw row (y)
-2110 RCL 52                    'draw column (x)
-2111 6
-2112 +
-2113 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2114 "U[x00]U[x00]U[x00]U[x00]U[x00][x15]@[xEE][xFF][xFF]"
-2115 ├"[xFF][xFF][xEE]@[x00]U[x00]U[x00]U[x00]U[x00]U"
-2116 RCL 51                    'draw row (y)
-2117 8
-2118 +
-2119 RCL 52                    'draw column (x)
-2120 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2121 "U[x00]U[x00]U[x00]U[x00]ax|~[x7F][x7F][x7F]"
-2122 ├"[x7F][x7F][x7F]~|y`[x05][x00]U[x00]U[x00]U"
-2123 RCL 51                    'draw row (y)
-2124 16
-2125 +
-2126 RCL 52                    'draw column (x)
-2127 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2128 "[x15][x00][x15][x00][x15][x00][x15][x00][x15][x00][x15][x00][x15][x00][x15]"
-2129 ├"[x00][x15][x00][x15][x00][x15][x00][x15][x00][x15]"
-2130 RCL 51                    'draw row (y)
-2131 24
-2132 +
-2133 RCL 52                    'draw column (x)
-2134 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2135 RTN
-2136 LBL 80                    'sprite: empty dark square
-2137 "U[x00]U[x00]U[x00]U[x00]U[x00]U[x00]U[x00]U"
-2138 ├"[x00]U[x00]U[x00]U[x00]U"
-2139 RCL 51                    'draw row (y)
-2140 RCL 52                    'draw column (x)
-2141 6
-2142 +
-2143 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2144 "U[x00]U[x00]U[x00]U[x00]U[x00]U[x00]U[x00]U"
-2145 ├"[x00]U[x00]U[x00]U[x00]U[x00]U[x00]U[x00]U"
-2146 RCL 51                    'draw row (y)
-2147 8
-2148 +
-2149 RCL 52                    'draw column (x)
-2150 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2151 "U[x00]U[x00]U[x00]U[x00]U[x00]U[x00]U[x00]U"
-2152 ├"[x00]U[x00]U[x00]U[x00]U[x00]U[x00]U[x00]U"
-2153 RCL 51                    'draw row (y)
-2154 16
-2155 +
-2156 RCL 52                    'draw column (x)
-2157 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2158 "[x15][x00][x15][x00][x15][x00][x15][x00][x15][x00][x15][x00][x15][x00][x15]"
-2159 ├"[x00][x15][x00][x15][x00][x15][x00][x15][x00][x15]"
-2160 RCL 51                    'draw row (y)
-2161 24
-2162 +
-2163 RCL 52                    'draw column (x)
-2164 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2165 RTN
-2166 LBL 81                    'sprite: white P on light
-2167 "@[xAE][x11][x01][x01][x11][xAE]@"
-2168 RCL 51                    'draw row (y)
-2169 8
+2094 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+2095 "[x15][x00][x15][x00][x14][x00][x14][x00][x14][x00][x14][x00][x14][x00][x14]"
+2096 ├"[x00][x14][x00][x14][x00][x14][x00][x14][x00][x14]"
+2097 RCL 51                    'draw row (y)
+2098 24
+2099 +
+2100 RCL 52                    'draw column (x)
+2101 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+2102 RTN
+2103 LBL 83                    'sprite: cursor frame
+2104 CLA
+2105 ├"[xFF][xFF][x03][x03][x03][x03][x03][x03][x03][x03][x03][x03][x03][x03]"
+2106 ├"[x03][x03][x03][x03][x03][x03][x03][x03][x03][x03][x03][x03][x03][x03]"
+2107 ├"[xFF][xFF]"
+2108 RCL 51                    'draw row (y)
+2109 RCL 52                    'draw column (x)
+2110 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+2111 CLA
+2112 ├"[xFF][xFF][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]"
+2113 ├"[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]"
+2114 ├"[xFF][xFF]"
+2115 RCL 51                    'draw row (y)
+2116 8
+2117 +
+2118 RCL 52                    'draw column (x)
+2119 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+2120 CLA
+2121 ├"[xFF][xFF][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]"
+2122 ├"[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]"
+2123 ├"[xFF][xFF]"
+2124 RCL 51                    'draw row (y)
+2125 16
+2126 +
+2127 RCL 52                    'draw column (x)
+2128 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+2129 "??0000000000000"
+2130 ├"0000000000000?"
+2131 ├"?"
+2132 RCL 51                    'draw row (y)
+2133 24
+2134 +
+2135 RCL 52                    'draw column (x)
+2136 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+2137 RTN
+2138 LBL 84                    'sprite: last-move corners
+2139 CLA
+2140 ├"[x7F][x7F][x03][x03][x03][x03][x03][x00][x00][x00][x00][x00][x00][x00]"
+2141 ├"[x00][x00][x00][x00][x00][x00][x00][x00][x00][x03][x03][x03][x03][x03]"
+2142 ├"[x7F][x7F]"
+2143 RCL 51                    'draw row (y)
+2144 RCL 52                    'draw column (x)
+2145 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+2146 CLA
+2147 ├"[x80][x80][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]"
+2148 ├"[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]"
+2149 ├"[x80][x80]"
+2150 RCL 51                    'draw row (y)
+2151 16
+2152 +
+2153 RCL 52                    'draw column (x)
+2154 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+2155 "??00000[x00][x00][x00][x00][x00][x00][x00][x00]"
+2156 ├"[x00][x00][x00][x00][x00][x00][x00][x00]00000?"
+2157 ├"?"
+2158 RCL 51                    'draw row (y)
+2159 24
+2160 +
+2161 RCL 52                    'draw column (x)
+2162 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+2163 RTN
+2164 LBL 85                    'sprite: selected piece
+2165 "08[x18][x00][x00][x18][x18][x00][x00][x18][x18][x00][x00][x18][x18]"
+2166 ├"[x00][x00][x18][x18][x00][x00][x18]80"
+2167 RCL 51                    'draw row (y)
+2168 RCL 52                    'draw column (x)
+2169 3
 2170 +
-2171 RCL 52                    'draw column (x)
-2172 11
-2173 +
-2174 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2175 "`XDBA@@@@ABDX`"
-2176 RCL 51                    'draw row (y)
-2177 16
-2178 +
-2179 RCL 52                    'draw column (x)
-2180 8
-2181 +
-2182 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2183 RTN
-2184 LBL 82                    'sprite: white P on dark
-2185 "U[x00]U[x00]U[x00]U[x00]U[x00]U[x00]U[x00]U"
-2186 ├"[x00]U[x00]U[x00]U[x00]U"
-2187 RCL 51                    'draw row (y)
-2188 RCL 52                    'draw column (x)
-2189 6
-2190 +
-2191 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2192 "U[x00]U[x00]U[x00]U[x00]U[x00][x15]@[xAE][x11][x01]"
-2193 ├"[x01][x11][xAE]@[x00]U[x00]U[x00]U[x00]U[x00]U"
-2194 RCL 51                    'draw row (y)
-2195 8
-2196 +
-2197 RCL 52                    'draw column (x)
+2171 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+2172 "33[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]"
+2173 ├"[x00][x00][x00][x00][x00][x00][x00]33"
+2174 RCL 51                    'draw row (y)
+2175 8
+2176 +
+2177 RCL 52                    'draw column (x)
+2178 3
+2179 +
+2180 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+2181 "33[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]"
+2182 ├"[x00][x00][x00][x00][x00][x00][x00]33"
+2183 RCL 51                    'draw row (y)
+2184 16
+2185 +
+2186 RCL 52                    'draw column (x)
+2187 3
+2188 +
+2189 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+2190 "[x03][x07][x06][x00][x00][x06][x06][x00][x00][x06][x06][x00][x00][x06][x06]"
+2191 ├"[x00][x00][x06][x06][x00][x00][x06][x07][x03]"
+2192 RCL 51                    'draw row (y)
+2193 24
+2194 +
+2195 RCL 52                    'draw column (x)
+2196 3
+2197 +
 2198 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2199 "U[x00]U[x00]U[x00]U[x00]aXDBA@@"
-2200 ├"@@ABDY`[x05][x00]U[x00]U[x00]U"
-2201 RCL 51                    'draw row (y)
-2202 16
-2203 +
-2204 RCL 52                    'draw column (x)
-2205 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2206 "[x15][x00][x15][x00][x15][x00][x15][x00][x15][x00][x15][x00][x15][x00][x15]"
-2207 ├"[x00][x15][x00][x15][x00][x15][x00][x15][x00][x15]"
+2199 RTN
+2200 LBL 86                    'sprite: top-left corner dots
+2201 "U[x00]U[x00]U"
+2202 RCL 51                    'draw row (y)
+2203 RCL 52                    'draw column (x)
+2204 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+2205 RTN
+2206 LBL 87                    'sprite: bottom-right corner dots
+2207 "[x15][x00][x15]"
 2208 RCL 51                    'draw row (y)
 2209 24
 2210 +
 2211 RCL 52                    'draw column (x)
-2212 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2213 RTN
-2214 LBL 83                    'sprite: white N on light
-2215 CLA
-2216 ├"[x80]@[x80][x80]@[x80][x80][x80]"
-2217 RCL 51                    'draw row (y)
-2218 RCL 52                    'draw column (x)
-2219 11
-2220 +
-2221 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2222 "0H[x84][x82]A@ [xA0]D[LF][x04][x00][x00][x01][x0E]"
-2223 ├"0[xC0]"
-2224 RCL 51                    'draw row (y)
-2225 8
-2226 +
-2227 RCL 52                    'draw column (x)
-2228 6
-2229 +
-2230 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2231 CLA
-2232 ├"[xC0][xA0][x9C][x82][x81][x80][x80][x80][x80][x80][x80][x80][x9C][xA2]"
-2233 ├"[xC1]"
-2234 RCL 51                    'draw row (y)
-2235 16
-2236 +
-2237 RCL 52                    'draw column (x)
-2238 8
-2239 +
-2240 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2241 RTN
-2242 LBL 84                    'sprite: white N on dark
-2243 "U[x00]U[x00][x15][x80]U[x80][x95]@[x95][x80][x95][x00]U"
-2244 ├"[x00]U[x00]U[x00]U[x00]U"
-2245 RCL 51                    'draw row (y)
-2246 RCL 52                    'draw column (x)
-2247 6
-2248 +
-2249 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2250 "U[x00]U[x00]U[x00]1H[x84][x82]A@ [xA0]D"
-2251 ├"[LF][x04][x00][x00][x01][x0E]0[xC5][x00]U[x00]U[x00]U"
-2252 RCL 51                    'draw row (y)
-2253 8
-2254 +
-2255 RCL 52                    'draw column (x)
-2256 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2257 "U[x00]U[x00]U[x00]U[x00][xC4][xA0][x9C][x82][x81][x80][x80]"
-2258 ├"[x80][x80][x80][x80][x80][x9C][xA2][xC1][x00]U[x00]U[x00]U"
-2259 RCL 51                    'draw row (y)
-2260 16
-2261 +
-2262 RCL 52                    'draw column (x)
-2263 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2264 "[x15][x00][x15][x00][x15][x00][x15][x00][x14][x00][x14][x00][x14][x00][x14]"
-2265 ├"[x00][x14][x00][x14][x00][x14][x00][x14][x00][x15]"
-2266 RCL 51                    'draw row (y)
-2267 24
-2268 +
-2269 RCL 52                    'draw column (x)
-2270 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2271 RTN
-2272 LBL 85                    'sprite: white B on light
-2273 CLA
-2274 ├"[x80]@ [xA0]@[x80]"
-2275 RCL 51                    'draw row (y)
-2276 RCL 52                    'draw column (x)
-2277 12
-2278 +
-2279 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2280 "[x1C]+T[x8A][x05][x02][x81]@#[x1C]"
-2281 RCL 51                    'draw row (y)
-2282 8
-2283 +
-2284 RCL 52                    'draw column (x)
-2285 10
-2286 +
-2287 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2288 "``PRM@@@@MRP``"
-2289 RCL 51                    'draw row (y)
-2290 16
-2291 +
-2292 RCL 52                    'draw column (x)
-2293 8
-2294 +
-2295 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2296 RTN
-2297 LBL 86                    'sprite: white B on dark
-2298 "U[x00]U[x00]U[x00][x95]@%[xA0]E[x80][x15][x00]U"
-2299 ├"[x00]U[x00]U[x00]U[x00]U"
-2300 RCL 51                    'draw row (y)
-2301 RCL 52                    'draw column (x)
-2302 6
-2303 +
-2304 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2305 "U[x00]U[x00]U[x00]U[x00]U[x00][x1C]+T[x8A][x05]"
-2306 ├"[x02][x81]@#[x1C]A[x00]U[x00]U[x00]U[x00]U"
-2307 RCL 51                    'draw row (y)
-2308 8
-2309 +
-2310 RCL 52                    'draw column (x)
-2311 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2312 "U[x00]U[x00]U[x00]U[x00]e`PRM@@"
-2313 ├"@@MRPe`[x05][x00]U[x00]U[x00]U"
-2314 RCL 51                    'draw row (y)
-2315 16
-2316 +
-2317 RCL 52                    'draw column (x)
-2318 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2319 "[x15][x00][x15][x00][x15][x00][x15][x00][x15][x00][x15][x00][x15][x00][x15]"
-2320 ├"[x00][x15][x00][x15][x00][x15][x00][x15][x00][x15]"
-2321 RCL 51                    'draw row (y)
-2322 24
-2323 +
-2324 RCL 52                    'draw column (x)
-2325 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2326 RTN
-2327 LBL 87                    'sprite: white R on light
-2328 CLA
-2329 ├"[xC0]@[xC0][x00][x00][xC0]@@[xC0][x00][x00][xC0]@[xC0]"
-2330 RCL 51                    'draw row (y)
-2331 RCL 52                    'draw column (x)
-2332 8
-2333 +
-2334 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2335 "[x07][x08][xF1][x02][x02][x01][x00][x00][x01][x02][x02][xF1][x08][x07]"
-2336 RCL 51                    'draw row (y)
-2337 8
-2338 +
-2339 RCL 52                    'draw column (x)
-2340 8
-2341 +
-2342 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2343 "`PHG@@@@@@@@GHP"
-2344 ├"`"
-2345 RCL 51                    'draw row (y)
-2346 16
-2347 +
-2348 RCL 52                    'draw column (x)
-2349 7
-2350 +
-2351 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2352 RTN
-2353 LBL 88                    'sprite: white R on dark
-2354 "U[x00][xD5]@[xD5][x00][x15][xC0]U@[xD5][x00][x15][xC0]U"
-2355 ├"[xC0][x15][x00]U[x00]U[x00]U"
-2356 RCL 51                    'draw row (y)
-2357 RCL 52                    'draw column (x)
-2358 6
-2359 +
-2360 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2361 "U[x00]U[x00]U[x00]U[x00]G[x08][xF1][x02][x02][x01][x00]"
-2362 ├"[x00][x01][x02][x02][xF1][x08][x07]P[x00]U[x00]U[x00]U"
-2363 RCL 51                    'draw row (y)
-2364 8
-2365 +
-2366 RCL 52                    'draw column (x)
-2367 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2368 "U[x00]U[x00]U[x00][x05]`QHG@@@@"
-2369 ├"@@@@GHPe[x00]U[x00]U[x00]U"
-2370 RCL 51                    'draw row (y)
-2371 16
-2372 +
-2373 RCL 52                    'draw column (x)
-2374 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2375 "[x15][x00][x15][x00][x15][x00][x15][x00][x15][x00][x15][x00][x15][x00][x15]"
-2376 ├"[x00][x15][x00][x15][x00][x15][x00][x15][x00][x15]"
-2377 RCL 51                    'draw row (y)
-2378 24
-2379 +
-2380 RCL 52                    'draw column (x)
-2381 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2382 RTN
-2383 LBL 89                    'sprite: white Q on light
-2384 CLA
-2385 ├"[xC0][xC0][x00][x00][x00][x00][x00][xC0][xC0][x00][x00][x00][x00][x00]"
-2386 ├"[xC0][xC0]"
-2387 RCL 51                    'draw row (y)
-2388 RCL 52                    'draw column (x)
-2389 7
-2390 +
-2391 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2392 "[x0F]v[x88][x10][x08][x07][x00][x00][x07][x08][x10][x88]v[x0F]"
-2393 RCL 51                    'draw row (y)
-2394 8
-2395 +
-2396 RCL 52                    'draw column (x)
-2397 8
-2398 +
-2399 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2400 "`PHEB@@@@@@BEHP"
-2401 ├"`"
-2402 RCL 51                    'draw row (y)
-2403 16
-2404 +
-2405 RCL 52                    'draw column (x)
-2406 7
-2407 +
-2408 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2409 RTN
-2410 LBL 90                    'sprite: white Q on dark
-2411 "[x15][xC0][xD5][x00]U[x00]U[x00][xD5][xC0][x15][x00]U[x00][x15]"
-2412 ├"[xC0][xD5][x00]U[x00]U[x00]U"
-2413 RCL 51                    'draw row (y)
-2414 RCL 52                    'draw column (x)
-2415 6
-2416 +
-2417 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2418 "U[x00]U[x00]U[x00]T[x00][x0F]v[x88][x10][x08][x07][x00]"
-2419 ├"[x00][x07][x08][x11][x88]v[x0F]@[x00]U[x00]U[x00]U"
-2420 RCL 51                    'draw row (y)
-2421 8
-2422 +
-2423 RCL 52                    'draw column (x)
-2424 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2425 "U[x00]U[x00]U[x00][x05]`QHEB@@@"
-2426 ├"@@@BEHPe[x00]U[x00]U[x00]U"
-2427 RCL 51                    'draw row (y)
-2428 16
-2429 +
-2430 RCL 52                    'draw column (x)
-2431 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2432 "[x15][x00][x15][x00][x15][x00][x15][x00][x15][x00][x15][x00][x15][x00][x15]"
-2433 ├"[x00][x15][x00][x15][x00][x15][x00][x15][x00][x15]"
-2434 RCL 51                    'draw row (y)
-2435 24
-2436 +
-2437 RCL 52                    'draw column (x)
-2438 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2439 RTN
-2440 LBL 91                    'sprite: white K on light
-2441 "@[xA0][xA0]@"
-2442 RCL 51                    'draw row (y)
-2443 RCL 52                    'draw column (x)
-2444 13
-2445 +
-2446 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2447 "p[x88][x08][x08][x08][x16][x15][x09][x00][x00][x09][x15][x16][x08][x08]"
-2448 ├"[x08][x98]`"
-2449 RCL 51                    'draw row (y)
-2450 8
-2451 +
-2452 RCL 52                    'draw column (x)
-2453 6
-2454 +
-2455 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2456 "aRL@@@@@@@@LRa"
-2457 RCL 51                    'draw row (y)
-2458 16
-2459 +
-2460 RCL 52                    'draw column (x)
-2461 8
-2462 +
-2463 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2464 RTN
-2465 LBL 92                    'sprite: white K on dark
-2466 "U[x00]U[x00]U[x00][x15]@[xA5][xA0]E[x00]U[x00]U"
-2467 ├"[x00]U[x00]U[x00]U[x00]U"
-2468 RCL 51                    'draw row (y)
-2469 RCL 52                    'draw column (x)
-2470 6
-2471 +
-2472 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2473 "U[x00]U[x00]U[x00]q[x88][x09][x08][x08][x16][x15][x09][x00]"
-2474 ├"[x00][x09][x15][x16][x08][x09][x08][x99]`[x05][x00]U[x00]U"
-2475 RCL 51                    'draw row (y)
-2476 8
-2477 +
-2478 RCL 52                    'draw column (x)
-2479 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2480 "U[x00]U[x00]U[x00]T[x00]aRL@@@@"
-2481 ├"@@@@LRa[x04][x00]U[x00]U[x00]U"
-2482 RCL 51                    'draw row (y)
-2483 16
-2484 +
-2485 RCL 52                    'draw column (x)
-2486 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2487 "[x15][x00][x15][x00][x15][x00][x15][x00][x15][x00][x15][x00][x15][x00][x15]"
-2488 ├"[x00][x15][x00][x15][x00][x15][x00][x15][x00][x15]"
-2489 RCL 51                    'draw row (y)
-2490 24
-2491 +
-2492 RCL 52                    'draw column (x)
-2493 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2494 RTN
-2495 LBL 93                    'sprite: cursor frame
-2496 CLA
-2497 ├"[xFF][xFF][x03][x03][x03][x03][x03][x03][x03][x03][x03][x03][x03][x03]"
-2498 ├"[x03][x03][x03][x03][x03][x03][x03][x03][x03][x03][x03][x03][x03][x03]"
-2499 ├"[xFF][xFF]"
-2500 RCL 51                    'draw row (y)
-2501 RCL 52                    'draw column (x)
-2502 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2503 CLA
-2504 ├"[xFF][xFF][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]"
-2505 ├"[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]"
-2506 ├"[xFF][xFF]"
-2507 RCL 51                    'draw row (y)
-2508 8
-2509 +
-2510 RCL 52                    'draw column (x)
-2511 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2512 CLA
-2513 ├"[xFF][xFF][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]"
-2514 ├"[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]"
-2515 ├"[xFF][xFF]"
-2516 RCL 51                    'draw row (y)
-2517 16
-2518 +
-2519 RCL 52                    'draw column (x)
-2520 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2521 "??0000000000000"
-2522 ├"0000000000000?"
-2523 ├"?"
-2524 RCL 51                    'draw row (y)
-2525 24
-2526 +
-2527 RCL 52                    'draw column (x)
-2528 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2529 RTN
-2530 LBL 94                    'sprite: last-move corners
-2531 CLA
-2532 ├"[x7F][x7F][x03][x03][x03][x03][x03][x00][x00][x00][x00][x00][x00][x00]"
-2533 ├"[x00][x00][x00][x00][x00][x00][x00][x00][x00][x03][x03][x03][x03][x03]"
-2534 ├"[x7F][x7F]"
-2535 RCL 51                    'draw row (y)
-2536 RCL 52                    'draw column (x)
-2537 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2538 CLA
-2539 ├"[x80][x80][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]"
-2540 ├"[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]"
-2541 ├"[x80][x80]"
-2542 RCL 51                    'draw row (y)
-2543 16
-2544 +
-2545 RCL 52                    'draw column (x)
-2546 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2547 "??00000[x00][x00][x00][x00][x00][x00][x00][x00]"
-2548 ├"[x00][x00][x00][x00][x00][x00][x00][x00]00000?"
-2549 ├"?"
-2550 RCL 51                    'draw row (y)
-2551 24
-2552 +
-2553 RCL 52                    'draw column (x)
-2554 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2555 RTN
-2556 LBL 95                    'sprite: selected piece
-2557 "08[x18][x00][x00][x18][x18][x00][x00][x18][x18][x00][x00][x18][x18]"
-2558 ├"[x00][x00][x18][x18][x00][x00][x18]80"
-2559 RCL 51                    'draw row (y)
-2560 RCL 52                    'draw column (x)
-2561 3
-2562 +
-2563 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2564 "33[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]"
-2565 ├"[x00][x00][x00][x00][x00][x00][x00]33"
-2566 RCL 51                    'draw row (y)
-2567 8
-2568 +
-2569 RCL 52                    'draw column (x)
-2570 3
-2571 +
-2572 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2573 "33[x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00][x00]"
-2574 ├"[x00][x00][x00][x00][x00][x00][x00]33"
-2575 RCL 51                    'draw row (y)
-2576 16
-2577 +
-2578 RCL 52                    'draw column (x)
-2579 3
-2580 +
-2581 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2582 "[x03][x07][x06][x00][x00][x06][x06][x00][x00][x06][x06][x00][x00][x06][x06]"
-2583 ├"[x00][x00][x06][x06][x00][x00][x06][x07][x03]"
-2584 RCL 51                    'draw row (y)
-2585 24
-2586 +
-2587 RCL 52                    'draw column (x)
-2588 3
-2589 +
-2590 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2591 RTN
-2592 LBL 96                    'sprite: top-left corner dots
-2593 "U[x00]U[x00]U"
-2594 RCL 51                    'draw row (y)
-2595 RCL 52                    'draw column (x)
-2596 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2597 RTN
-2598 LBL 97                    'sprite: bottom-right corner dots
-2599 "[x15][x00][x15]"
-2600 RCL 51                    'draw row (y)
-2601 24
-2602 +
-2603 RCL 52                    'draw column (x)
-2604 26
-2605 +
-2606 AGRAPH                    'draw ALPHA as pixels at row Y, col X
-2607 RTN
-2608 END
+2212 26
+2213 +
+2214 AGRAPH                    'draw ALPHA as pixels at row Y, col X
+2215 RTN
+2216 END

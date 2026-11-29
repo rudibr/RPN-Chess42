@@ -122,7 +122,7 @@ DOC = {
     "@SETEND": "game over: mate or stalemate", "@NOMOVE": "side to move has no move",
     "@TICK": "update the clocks", "@CLR": "reset the clocks",
     "@DRAW": "draw whole screen", "@DR1": "board: rank loop", "@DR2": "board: file loop",
-    "@DR3": "cursor frame", "@DR5": "next file", "@FTL": "fill top-left corner dots",
+    "@DR3": "cursor frame", "@DR5": "draw the piece", "@DR6": "next file", "@FTL": "fill top-left corner dots",
     "@FBR": "fill bottom-right corner dots", "@DR4": "line beside the board", "@SEP": "next 8 pixels of the line",
     "@CRD": "coordinates in the edge squares", "@WH": "text: White", "@BL": "text: Black",
     "@PN2": "panel: cursor square", "@SQXY": "square R39 -> row R51, col R52 (flipped for Black)",
@@ -139,9 +139,10 @@ for c in gen3.sp:
                          30: "sprite: bottom-right corner dots"}[c]
     elif c == 13:
         DOC[f"@S{c}"] = "sprite: empty dark square"
+    elif c == 14:
+        DOC[f"@S{c}"] = "sprite: dark square round a piece"
     else:
-        DOC[f"@S{c}"] = ("sprite: " + ("white " if c > 13 else "black ") + "PNBRQK"[abs(c // 2 - 6) - 1]
-                         + (" on dark" if c % 2 else " on light"))
+        DOC[f"@S{c}"] = "sprite: " + ("white " if c > 6 else "black ") + "PNBRQK"[abs(c - 6) - 1]
 
 
 def comment_for(sym, prev):

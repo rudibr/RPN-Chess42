@@ -287,14 +287,16 @@ ui = [
     "LBL @DR2",
     "RCL 84", "10", "×", "RCL 85", "+", "110", "+", "STO 39",
     "XEQ @SQXY",
-    "RCL IND 39", "ABS", "IP", "RCL IND 39", "SIGN", "×", "6", "+", "2", "×",
-    "RCL 84", "RCL 85", "+", "2", "MOD", "1", "X<>Y", "-", "+",
-    "STO 13",
-    "12", "X≠Y?", "XEQ @SPR",
+    "RCL IND 39", "ABS", "IP", "RCL IND 39", "SIGN", "×", "STO 13",   # piece -6..6
     "RCL 84", "RCL 85", "+", "2", "MOD", "X≠0?", "GTO @DR5",   # dark square:
+    "RCL 13", "X=0?", "XEQ @S13",                               # dots everywhere, or
+    "RCL 13", "X≠0?", "XEQ @S14",                               # dots round a piece
     "RCL 85", "4.5", "RCL 32", "3.5", "×", "-", "X≠Y?", "XEQ @S29",   # fill corner gaps
     "RCL 84", "4.5", "RCL 32", "3.5", "×", "-", "X≠Y?", "XEQ @S30",   # where no coordinate is
     "LBL @DR5",
+    "RCL 13", "X=0?", "GTO @DR6",                               # the piece on top
+    "6", "+", "STO 13", "XEQ @SPR",
+    "LBL @DR6",
     "1", "STO+ 85", "RCL 85", "9", "X≠Y?", "GTO @DR2",
     "1", "STO+ 84", "RCL 84", "9", "X≠Y?", "GTO @DR1",
     "RCL 54", "X=0?", "GTO @DR3",       # last move: corner marks
@@ -382,7 +384,7 @@ ui += ["CF 04", "CF 08", "RTN"]
 
 # sprites: R13 = code, R51/R52 = square origin. Most common codes are tested first.
 sp = sprite_list()
-order = [13, 14, 15, 10, 11] + [c for c in sorted(sp) if c not in (13, 14, 15, 10, 11)]
+order = [5, 7] + [c for c in range(13) if c in sp and c not in (5, 7)] + [26, 27, 28]
 ui += ["LBL @SPR", "RCL 13"]
 for c in order[:-1]:
     ui += [str(c), "X=Y?", f"GTO @S{c}", "R↓"]

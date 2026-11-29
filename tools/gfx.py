@@ -246,21 +246,33 @@ def selected_bitmap():
 PTYPES = ['P', 'N', 'B', 'R', 'Q', 'K']
 
 
+def dark_square(window):
+    """Dotted dark-square background. window=True leaves a clear 22x22 middle for a piece.
+    The corner gaps (top-left, bottom-right) are filled in separately where no label is."""
+    img = blank()
+    for y in range(SQ):
+        for x in range(SQ):
+            notch = (x < 5 and y < 7) or (x >= SQ - 5 and y >= SQ - 7)
+            hole = window and 4 <= x < SQ - 4 and 4 <= y < SQ - 4
+            if dots(x, y) and not notch and not hole:
+                img[y][x] = True
+    return img
+
+
 def sprite_list():
-    """code -> bitmap. code = (p+6)*2 + dark, p in -6..6 (signed type); 26 frame, 27 corners."""
+    """code -> bitmap. Pieces: code = p+6 (p = -6..6 signed type, 0..5 black, 7..12 white),
+    drawn on top of the square background. 13 empty dark square, 14 dark square with a
+    window for a piece, 26 cursor, 27 last-move corners, 28 selected, 29/30 corner dots."""
     out = {}
-    for p in range(-6, 7):
-        for dark in (0, 1):
-            code = (p + 6) * 2 + dark
-            if p == 0 and not dark:
-                continue
-            piece = PTYPES[abs(p) - 1] if p else None
-            out[code] = square_bitmap(piece, p > 0, dark)
+    for p in list(range(-6, 0)) + list(range(1, 7)):
+        out[p + 6] = square_bitmap(PTYPES[abs(p) - 1], p > 0, False)
+    out[13] = dark_square(False)
+    out[14] = dark_square(True)
     out[26] = frame_bitmap()
     out[27] = corners_bitmap()
     out[28] = selected_bitmap()
-    out[29] = corner_fill(top_left=True)     # dots for the top-left corner gap
-    out[30] = corner_fill(top_left=False)    # dots for the bottom-right corner gap
+    out[29] = corner_fill(top_left=True)
+    out[30] = corner_fill(top_left=False)
     return out
 
 
