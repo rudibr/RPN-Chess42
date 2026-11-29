@@ -1,16 +1,17 @@
 ' RPN Chess42 for the SwissMicros DM42 - commented listing
 ' Two programs: CHESS (engine, new game) and CHCON (graphical UI).
 ' Board: R100-R219 (10x12 mailbox, a1 = R121, h8 = R198); piece = side*(type + k/100)
-'   type P1 N2 B3 R4 Q5 K6, k = piece-list slot (R1001-R1032), off-board = 0.5
-' Node records R220-R338, move lists R360-R919, centre table R921-R998,
-' coordinate glyphs R1033-R1048, panel glyphs R1049-R1112 (4 registers each).
+'   type P1 N2 B3 R4 Q5 K6, k = piece-list slot (R801-R832), off-board = 0.5
+' Node records R220-R338, move-list start/end per ply R340-R356,
+' move lists R360-R719 (80 for plies 0-2, 30 for plies 3-6), centre table R721-R798,
+' coordinate glyphs R833-R848, panel glyphs R849-R912 (4 registers each).
 ' Strings with picture data use [xHH] for byte HH. Load CHESS.raw rather than this text.
 
-0000 { 3365-Byte Prgm }
+0000 { 3515-Byte Prgm }
 0001 LBL "CHESS"               'new game, or engine service if flag 06 set
 0002 FS?C 06                   'flag: engine service call
 0003 GTO 15                    '-> engine service dispatcher (code in R38)
-0004 SIZE 1113                 'allocate registers
+0004 SIZE 913                  'allocate registers
 0005 XEQ 16                    '-> set up constant tables
 0006 XEQ 19                    '-> set up start position
 0007 0
@@ -128,1659 +129,1717 @@
 0119 STO 81                    'centre weight king
 0120 2
 0121 STO 33                    'level (search depth)
-0122 1
-0123 STO 00                    'temp / PST piece
-0124 LBL 17                    'centre table: rank loop
-0125 1
-0126 STO 01                    'temp / PST square
-0127 LBL 18                    'centre table: file loop
-0128 RCL 01                    'temp / PST square
-0129 2
-0130 ×
-0131 9
-0132 -
-0133 ABS
-0134 RCL 00                    'temp / PST piece
-0135 2
-0136 ×
-0137 9
-0138 -
-0139 ABS
-0140 +
-0141 2
-0142 ÷
-0143 7
-0144 X<>Y
-0145 -
-0146 RCL 00                    'temp / PST piece
-0147 10
-0148 ×
-0149 RCL 01                    'temp / PST square
-0150 +
-0151 910
-0152 +
-0153 X<>Y
-0154 STO IND ST Y
-0155 1
-0156 STO+ 01                   'temp / PST square
-0157 RCL 01                    'temp / PST square
-0158 9
-0159 X≠Y?
-0160 GTO 18                    '-> centre table: file loop
-0161 1
-0162 STO+ 00                   'temp / PST piece
-0163 RCL 00                    'temp / PST piece
-0164 9
-0165 X≠Y?
-0166 GTO 17                    '-> centre table: rank loop
-0167 RTN
-0168 LBL 19                    'set up start position
-0169 42356324
-0170 STO 04                    'temp
-0171 LBL 20                    'set up position, back rank types in R04
-0172 100
-0173 STO 03                    'temp / pointer
-0174 LBL 21                    'mark all squares off-board
-0175 0.5
-0176 STO IND 03
-0177 1
-0178 STO+ 03                   'temp / pointer
-0179 RCL 03                    'temp / pointer
-0180 220
-0181 X≠Y?
-0182 GTO 21                    '-> mark all squares off-board
-0183 1
-0184 STO 00                    'temp / PST piece
-0185 LBL 22                    'clear board: rank loop
-0186 1
-0187 STO 01                    'temp / PST square
-0188 LBL 23                    'clear board: file loop
-0189 RCL 00                    'temp / PST piece
-0190 10
-0191 ×
-0192 RCL 01                    'temp / PST square
-0193 +
-0194 110
-0195 +
-0196 STO 03                    'temp / pointer
-0197 0
-0198 STO IND 03
-0199 1
-0200 STO+ 01                   'temp / PST square
-0201 RCL 01                    'temp / PST square
-0202 9
-0203 X≠Y?
-0204 GTO 23                    '-> clear board: file loop
-0205 1
-0206 STO+ 00                   'temp / PST piece
-0207 RCL 00                    'temp / PST piece
-0208 9
-0209 X≠Y?
-0210 GTO 22                    '-> clear board: rank loop
-0211 0
-0212 STO 37                    'king start square (White)
-0213 8
-0214 STO 01                    'temp / PST square
-0215 LBL 24                    'place pieces, file by file
-0216 RCL 04                    'temp
-0217 10
-0218 MOD
-0219 STO 02                    'temp
-0220 6
-0221 X=Y?
-0222 XEQ 25                    '-> king: note its start square
-0223 RCL 02                    'temp
-0224 4
-0225 X=Y?
-0226 XEQ 26                    '-> rook: king side or queen side?
-0227 RCL 04                    'temp
-0228 10
-0229 ÷
-0230 IP
-0231 STO 04                    'temp
-0232 RCL 01                    'temp / PST square
-0233 120
-0234 +
-0235 STO 03                    'temp / pointer
-0236 RCL 01                    'temp / PST square
-0237 100
-0238 ÷
-0239 RCL 02                    'temp
-0240 +
-0241 STO IND 03
-0242 RCL 01                    'temp / PST square
-0243 1000
-0244 +
-0245 STO 13                    'temp / sprite code / capture key
-0246 RCL 03                    'temp / pointer
-0247 STO IND 13
+0122 340
+0123 STO 03                    'temp / pointer
+0124 360
+0125 STO IND 03
+0126 350
+0127 STO 03                    'temp / pointer
+0128 440
+0129 STO IND 03
+0130 341
+0131 STO 03                    'temp / pointer
+0132 440
+0133 STO IND 03
+0134 351
+0135 STO 03                    'temp / pointer
+0136 520
+0137 STO IND 03
+0138 342
+0139 STO 03                    'temp / pointer
+0140 520
+0141 STO IND 03
+0142 352
+0143 STO 03                    'temp / pointer
+0144 600
+0145 STO IND 03
+0146 343
+0147 STO 03                    'temp / pointer
+0148 600
+0149 STO IND 03
+0150 353
+0151 STO 03                    'temp / pointer
+0152 630
+0153 STO IND 03
+0154 344
+0155 STO 03                    'temp / pointer
+0156 630
+0157 STO IND 03
+0158 354
+0159 STO 03                    'temp / pointer
+0160 660
+0161 STO IND 03
+0162 345
+0163 STO 03                    'temp / pointer
+0164 660
+0165 STO IND 03
+0166 355
+0167 STO 03                    'temp / pointer
+0168 690
+0169 STO IND 03
+0170 346
+0171 STO 03                    'temp / pointer
+0172 690
+0173 STO IND 03
+0174 356
+0175 STO 03                    'temp / pointer
+0176 720
+0177 STO IND 03
+0178 1
+0179 STO 00                    'temp / PST piece
+0180 LBL 17                    'centre table: rank loop
+0181 1
+0182 STO 01                    'temp / PST square
+0183 LBL 18                    'centre table: file loop
+0184 RCL 01                    'temp / PST square
+0185 2
+0186 ×
+0187 9
+0188 -
+0189 ABS
+0190 RCL 00                    'temp / PST piece
+0191 2
+0192 ×
+0193 9
+0194 -
+0195 ABS
+0196 +
+0197 2
+0198 ÷
+0199 7
+0200 X<>Y
+0201 -
+0202 RCL 00                    'temp / PST piece
+0203 10
+0204 ×
+0205 RCL 01                    'temp / PST square
+0206 +
+0207 710
+0208 +
+0209 X<>Y
+0210 STO IND ST Y
+0211 1
+0212 STO+ 01                   'temp / PST square
+0213 RCL 01                    'temp / PST square
+0214 9
+0215 X≠Y?
+0216 GTO 18                    '-> centre table: file loop
+0217 1
+0218 STO+ 00                   'temp / PST piece
+0219 RCL 00                    'temp / PST piece
+0220 9
+0221 X≠Y?
+0222 GTO 17                    '-> centre table: rank loop
+0223 RTN
+0224 LBL 19                    'set up start position
+0225 42356324
+0226 STO 04                    'temp
+0227 LBL 20                    'set up position, back rank types in R04
+0228 100
+0229 STO 03                    'temp / pointer
+0230 LBL 21                    'mark all squares off-board
+0231 0.5
+0232 STO IND 03
+0233 1
+0234 STO+ 03                   'temp / pointer
+0235 RCL 03                    'temp / pointer
+0236 220
+0237 X≠Y?
+0238 GTO 21                    '-> mark all squares off-board
+0239 1
+0240 STO 00                    'temp / PST piece
+0241 LBL 22                    'clear board: rank loop
+0242 1
+0243 STO 01                    'temp / PST square
+0244 LBL 23                    'clear board: file loop
+0245 RCL 00                    'temp / PST piece
+0246 10
+0247 ×
 0248 RCL 01                    'temp / PST square
-0249 130
-0250 +
-0251 STO 03                    'temp / pointer
-0252 RCL 01                    'temp / PST square
-0253 8
-0254 +
-0255 100
-0256 ÷
-0257 1
-0258 +
-0259 STO IND 03
-0260 RCL 01                    'temp / PST square
-0261 1008
-0262 +
-0263 STO 13                    'temp / sprite code / capture key
-0264 RCL 03                    'temp / pointer
-0265 STO IND 13
-0266 RCL 01                    'temp / PST square
-0267 190
-0268 +
-0269 STO 03                    'temp / pointer
-0270 RCL 01                    'temp / PST square
-0271 16
-0272 +
-0273 100
-0274 ÷
-0275 RCL 02                    'temp
-0276 +
-0277 +/-
-0278 STO IND 03
-0279 RCL 01                    'temp / PST square
-0280 1016
-0281 +
-0282 STO 13                    'temp / sprite code / capture key
-0283 RCL 03                    'temp / pointer
-0284 STO IND 13
-0285 RCL 01                    'temp / PST square
-0286 180
-0287 +
-0288 STO 03                    'temp / pointer
-0289 RCL 01                    'temp / PST square
-0290 24
-0291 +
-0292 100
-0293 ÷
-0294 1
-0295 +
-0296 +/-
+0249 +
+0250 110
+0251 +
+0252 STO 03                    'temp / pointer
+0253 0
+0254 STO IND 03
+0255 1
+0256 STO+ 01                   'temp / PST square
+0257 RCL 01                    'temp / PST square
+0258 9
+0259 X≠Y?
+0260 GTO 23                    '-> clear board: file loop
+0261 1
+0262 STO+ 00                   'temp / PST piece
+0263 RCL 00                    'temp / PST piece
+0264 9
+0265 X≠Y?
+0266 GTO 22                    '-> clear board: rank loop
+0267 0
+0268 STO 37                    'king start square (White)
+0269 8
+0270 STO 01                    'temp / PST square
+0271 LBL 24                    'place pieces, file by file
+0272 RCL 04                    'temp
+0273 10
+0274 MOD
+0275 STO 02                    'temp
+0276 6
+0277 X=Y?
+0278 XEQ 25                    '-> king: note its start square
+0279 RCL 02                    'temp
+0280 4
+0281 X=Y?
+0282 XEQ 26                    '-> rook: king side or queen side?
+0283 RCL 04                    'temp
+0284 10
+0285 ÷
+0286 IP
+0287 STO 04                    'temp
+0288 RCL 01                    'temp / PST square
+0289 120
+0290 +
+0291 STO 03                    'temp / pointer
+0292 RCL 01                    'temp / PST square
+0293 100
+0294 ÷
+0295 RCL 02                    'temp
+0296 +
 0297 STO IND 03
 0298 RCL 01                    'temp / PST square
-0299 1024
+0299 800
 0300 +
 0301 STO 13                    'temp / sprite code / capture key
 0302 RCL 03                    'temp / pointer
 0303 STO IND 13
-0304 1
-0305 STO- 01                   'temp / PST square
-0306 RCL 01                    'temp / PST square
-0307 X≠0?
-0308 GTO 24                    '-> place pieces, file by file
-0309 1
-0310 STO 05                    'side to move (+1 White, -1 Black)
-0311 0
-0312 STO 06                    'score, White's view
-0313 STO 07                    'en-passant square
-0314 STO 31                    'best root move
-0315 15
-0316 STO 08                    'castling rights (1 WK, 2 WQ, 4 BK, 8 BQ)
-0317 RCL 37                    'king start square (White)
-0318 STO 09                    'white king square
-0319 70
-0320 +
-0321 STO 10                    'black king square
-0322 RTN
-0323 LBL 25                    'king: note its start square
-0324 RCL 01                    'temp / PST square
-0325 120
-0326 +
-0327 STO 37                    'king start square (White)
-0328 RTN
-0329 LBL 26                    'rook: king side or queen side?
-0330 RCL 01                    'temp / PST square
-0331 120
+0304 RCL 01                    'temp / PST square
+0305 130
+0306 +
+0307 STO 03                    'temp / pointer
+0308 RCL 01                    'temp / PST square
+0309 8
+0310 +
+0311 100
+0312 ÷
+0313 1
+0314 +
+0315 STO IND 03
+0316 RCL 01                    'temp / PST square
+0317 808
+0318 +
+0319 STO 13                    'temp / sprite code / capture key
+0320 RCL 03                    'temp / pointer
+0321 STO IND 13
+0322 RCL 01                    'temp / PST square
+0323 190
+0324 +
+0325 STO 03                    'temp / pointer
+0326 RCL 01                    'temp / PST square
+0327 16
+0328 +
+0329 100
+0330 ÷
+0331 RCL 02                    'temp
 0332 +
-0333 RCL 37                    'king start square (White)
-0334 X=0?
-0335 GTO 27                    '-> king-side rook
-0336 R↓
-0337 STO 36                    'queen-side rook start (White)
-0338 RTN
-0339 LBL 27                    'king-side rook
-0340 R↓
-0341 STO 58                    'king-side rook start (White)
-0342 RTN
-0343 LBL 28                    'alpha-beta search from the root
-0344 0
-0345 STO 11                    'ply (search depth so far)
-0346 STO 31                    'best root move
-0347 30000
-0348 STO 15                    'beta
-0349 +/-
-0350 STO 14                    'alpha
-0351 RCL 33                    'level (search depth)
-0352 STO 17                    'remaining depth
-0353 LBL 29                    'enter node
-0354 RCL 11                    'ply (search depth so far)
-0355 80
-0356 ×
-0357 360
-0358 +
-0359 STO 30                    'move-list base for this ply
-0360 RCL 17                    'remaining depth
-0361 X>0?
-0362 GTO 30                    '-> full-width node
-0363 SF 01                     'flag: quiescence (captures only)
-0364 RCL 06                    'score, White's view
-0365 RCL 05                    'side to move (+1 White, -1 Black)
-0366 ×
-0367 STO 16                    'best score at this node
-0368 STO 35                    'value returned / Chess960 number
-0369 RCL 11                    'ply (search depth so far)
-0370 RCL 33                    'level (search depth)
-0371 4
-0372 +
-0373 RCL 33                    'level (search depth)
-0374 3
-0375 ÷
-0376 IP
-0377 -
-0378 X≤Y?
-0379 GTO 38                    '-> return value to parent
-0380 RCL 16                    'best score at this node
-0381 RCL 15                    'beta
-0382 X≤Y?
-0383 GTO 38                    '-> return value to parent
-0384 RCL 14                    'alpha
-0385 RCL 16                    'best score at this node
-0386 X>Y?
-0387 STO 14                    'alpha
-0388 GTO 31                    '-> generate moves for node
-0389 LBL 30                    'full-width node
-0390 CF 01                     'flag: quiescence (captures only)
-0391 20000
-0392 +/-
-0393 STO 16                    'best score at this node
-0394 LBL 31                    'generate moves for node
-0395 XEQ 50                    '-> generate pseudo-legal moves
-0396 FS? 02                    'flag: king can be captured
-0397 GTO 37                    '-> king capturable: last move illegal
-0398 RCL 30                    'move-list base for this ply
-0399 STO 18                    'move-list index
-0400 LBL 32                    'next move
-0401 RCL 18                    'move-list index
-0402 RCL 19                    'end of captures in list
-0403 X≠Y?
-0404 GTO 33                    '-> end of move list?
-0405 RCL 20                    'start of quiet moves in list
-0406 STO 18                    'move-list index
-0407 LBL 33                    'end of move list?
-0408 RCL 30                    'move-list base for this ply
-0409 80
-0410 +
-0411 RCL 18                    'move-list index
-0412 X=Y?
-0413 GTO 41                    '-> node finished
-0414 RCL IND ST X
-0415 STO 13                    'temp / sprite code / capture key
-0416 RCL 17                    'remaining depth
-0417 X>0?
-0418 GTO 36                    '-> make move, go one ply deeper
-0419 RCL 13                    'temp / sprite code / capture key
-0420 10000000
-0421 ÷
-0422 IP
-0423 69
-0424 +
-0425 STO 39                    'temp square
-0426 RCL IND 39
-0427 RCL 06                    'score, White's view
-0428 RCL 05                    'side to move (+1 White, -1 Black)
-0429 ×
-0430 +
-0431 200
-0432 +
-0433 RCL 14                    'alpha
-0434 X<Y?
-0435 GTO 34                    '-> losing-looking capture?
-0436 GTO 41                    '-> node finished
-0437 LBL 34                    'losing-looking capture?
-0438 RCL 13                    'temp / sprite code / capture key
-0439 1000000
-0440 ÷
-0441 IP
-0442 10
-0443 MOD
-0444 7
-0445 X<>Y
-0446 -
-0447 69
-0448 +
-0449 STO 39                    'temp square
-0450 RCL IND 39
-0451 RCL 13                    'temp / sprite code / capture key
-0452 10000000
-0453 ÷
-0454 IP
-0455 69
-0456 +
-0457 STO 39                    'temp square
-0458 RCL IND 39
-0459 50
-0460 +
-0461 X<Y?
-0462 GTO 35                    '-> skip it if target is defended
-0463 GTO 36                    '-> make move, go one ply deeper
-0464 LBL 35                    'skip it if target is defended
-0465 RCL 13                    'temp / sprite code / capture key
-0466 1000
-0467 MOD
-0468 STO 63                    'attack test: square
-0469 RCL 05                    'side to move (+1 White, -1 Black)
-0470 +/-
-0471 STO 64                    'attack test: attacking side
-0472 XEQ 86                    '-> flag 03 if square R63 attacked by side R64
-0473 FS? 03                    'flag: square attacked / in check
-0474 GTO 32                    '-> next move
-0475 LBL 36                    'make move, go one ply deeper
-0476 RCL 13                    'temp / sprite code / capture key
-0477 1000000
-0478 MOD
-0479 STO 21                    'current move (from*1000+to)
-0480 1
-0481 STO+ 18                   'move-list index
-0482 XEQ 91                    '-> make move R21
-0483 XEQ 42                    '-> save node record for this ply
-0484 RCL 15                    'beta
-0485 +/-
-0486 RCL 14                    'alpha
-0487 +/-
-0488 STO 15                    'beta
-0489 R↓
-0490 STO 14                    'alpha
-0491 1
-0492 STO- 17                   'remaining depth
-0493 STO+ 11                   'ply (search depth so far)
-0494 GTO 29                    '-> enter node
-0495 LBL 37                    'king capturable: last move illegal
-0496 10000
-0497 STO 35                    'value returned / Chess960 number
-0498 LBL 38                    'return value to parent
-0499 RCL 11                    'ply (search depth so far)
-0500 X=0?
-0501 RTN
-0502 1
-0503 STO- 11                   'ply (search depth so far)
-0504 XEQ 43                    '-> restore node record for this ply
-0505 XEQ H                     '-> undo last move
-0506 RCL 35                    'value returned / Chess960 number
-0507 +/-
-0508 RCL 16                    'best score at this node
-0509 X<Y?
-0510 GTO 39                    '-> new best move
-0511 GTO 40                    '-> raise alpha, test cutoff
-0512 LBL 39                    'new best move
-0513 X<>Y
-0514 STO 16                    'best score at this node
-0515 RCL 11                    'ply (search depth so far)
-0516 X≠0?
-0517 GTO 40                    '-> raise alpha, test cutoff
-0518 RCL 21                    'current move (from*1000+to)
-0519 STO 31                    'best root move
-0520 LBL 40                    'raise alpha, test cutoff
-0521 RCL 14                    'alpha
-0522 RCL 35                    'value returned / Chess960 number
-0523 +/-
-0524 X>Y?
-0525 STO 14                    'alpha
-0526 RCL 15                    'beta
-0527 RCL 14                    'alpha
-0528 X<Y?
-0529 GTO 32                    '-> next move
-0530 LBL 41                    'node finished
-0531 RCL 16                    'best score at this node
-0532 STO 35                    'value returned / Chess960 number
-0533 RCL 17                    'remaining depth
-0534 X≤0?
-0535 GTO 38                    '-> return value to parent
-0536 RCL 16                    'best score at this node
-0537 10000
-0538 +/-
-0539 X<Y?
-0540 GTO 38                    '-> return value to parent
-0541 0
-0542 STO 35                    'value returned / Chess960 number
-0543 RCL 11                    'ply (search depth so far)
-0544 X=0?
-0545 STO 31                    'best root move
-0546 XEQ 44                    '-> flag 03 if side to move in check
-0547 FC? 03                    'flag: square attacked / in check
-0548 GTO 38                    '-> return value to parent
-0549 RCL 11                    'ply (search depth so far)
-0550 9000
-0551 -
-0552 STO 35                    'value returned / Chess960 number
-0553 GTO 38                    '-> return value to parent
-0554 LBL 42                    'save node record for this ply
+0333 +/-
+0334 STO IND 03
+0335 RCL 01                    'temp / PST square
+0336 816
+0337 +
+0338 STO 13                    'temp / sprite code / capture key
+0339 RCL 03                    'temp / pointer
+0340 STO IND 13
+0341 RCL 01                    'temp / PST square
+0342 180
+0343 +
+0344 STO 03                    'temp / pointer
+0345 RCL 01                    'temp / PST square
+0346 24
+0347 +
+0348 100
+0349 ÷
+0350 1
+0351 +
+0352 +/-
+0353 STO IND 03
+0354 RCL 01                    'temp / PST square
+0355 824
+0356 +
+0357 STO 13                    'temp / sprite code / capture key
+0358 RCL 03                    'temp / pointer
+0359 STO IND 13
+0360 1
+0361 STO- 01                   'temp / PST square
+0362 RCL 01                    'temp / PST square
+0363 X≠0?
+0364 GTO 24                    '-> place pieces, file by file
+0365 1
+0366 STO 05                    'side to move (+1 White, -1 Black)
+0367 0
+0368 STO 06                    'score, White's view
+0369 STO 07                    'en-passant square
+0370 STO 31                    'best root move
+0371 15
+0372 STO 08                    'castling rights (1 WK, 2 WQ, 4 BK, 8 BQ)
+0373 RCL 37                    'king start square (White)
+0374 STO 09                    'white king square
+0375 70
+0376 +
+0377 STO 10                    'black king square
+0378 RTN
+0379 LBL 25                    'king: note its start square
+0380 RCL 01                    'temp / PST square
+0381 120
+0382 +
+0383 STO 37                    'king start square (White)
+0384 RTN
+0385 LBL 26                    'rook: king side or queen side?
+0386 RCL 01                    'temp / PST square
+0387 120
+0388 +
+0389 RCL 37                    'king start square (White)
+0390 X=0?
+0391 GTO 27                    '-> king-side rook
+0392 R↓
+0393 STO 36                    'queen-side rook start (White)
+0394 RTN
+0395 LBL 27                    'king-side rook
+0396 R↓
+0397 STO 58                    'king-side rook start (White)
+0398 RTN
+0399 LBL 28                    'alpha-beta search from the root
+0400 0
+0401 STO 11                    'ply (search depth so far)
+0402 STO 31                    'best root move
+0403 30000
+0404 STO 15                    'beta
+0405 +/-
+0406 STO 14                    'alpha
+0407 RCL 33                    'level (search depth)
+0408 STO 17                    'remaining depth
+0409 LBL 29                    'enter node
+0410 RCL 11                    'ply (search depth so far)
+0411 340
+0412 +
+0413 RCL IND ST X
+0414 STO 30                    'move-list base for this ply
+0415 RCL 17                    'remaining depth
+0416 X>0?
+0417 GTO 30                    '-> full-width node
+0418 SF 01                     'flag: quiescence (captures only)
+0419 RCL 06                    'score, White's view
+0420 RCL 05                    'side to move (+1 White, -1 Black)
+0421 ×
+0422 STO 16                    'best score at this node
+0423 STO 35                    'value returned / Chess960 number
+0424 RCL 11                    'ply (search depth so far)
+0425 RCL 33                    'level (search depth)
+0426 4
+0427 +
+0428 RCL 33                    'level (search depth)
+0429 3
+0430 ÷
+0431 IP
+0432 -
+0433 X≤Y?
+0434 GTO 38                    '-> return value to parent
+0435 RCL 16                    'best score at this node
+0436 RCL 15                    'beta
+0437 X≤Y?
+0438 GTO 38                    '-> return value to parent
+0439 RCL 14                    'alpha
+0440 RCL 16                    'best score at this node
+0441 X>Y?
+0442 STO 14                    'alpha
+0443 GTO 31                    '-> generate moves for node
+0444 LBL 30                    'full-width node
+0445 CF 01                     'flag: quiescence (captures only)
+0446 20000
+0447 +/-
+0448 STO 16                    'best score at this node
+0449 LBL 31                    'generate moves for node
+0450 XEQ 50                    '-> generate pseudo-legal moves
+0451 FS? 02                    'flag: king can be captured
+0452 GTO 37                    '-> king capturable: last move illegal
+0453 RCL 30                    'move-list base for this ply
+0454 STO 18                    'move-list index
+0455 LBL 32                    'next move
+0456 RCL 18                    'move-list index
+0457 RCL 19                    'end of captures in list
+0458 X≠Y?
+0459 GTO 33                    '-> end of move list?
+0460 RCL 20                    'start of quiet moves in list
+0461 STO 18                    'move-list index
+0462 LBL 33                    'end of move list?
+0463 RCL 11                    'ply (search depth so far)
+0464 350
+0465 +
+0466 RCL IND ST X
+0467 RCL 18                    'move-list index
+0468 X=Y?
+0469 GTO 41                    '-> node finished
+0470 RCL IND ST X
+0471 STO 13                    'temp / sprite code / capture key
+0472 RCL 17                    'remaining depth
+0473 X>0?
+0474 GTO 36                    '-> make move, go one ply deeper
+0475 RCL 13                    'temp / sprite code / capture key
+0476 10000000
+0477 ÷
+0478 IP
+0479 69
+0480 +
+0481 STO 39                    'temp square
+0482 RCL IND 39
+0483 RCL 06                    'score, White's view
+0484 RCL 05                    'side to move (+1 White, -1 Black)
+0485 ×
+0486 +
+0487 200
+0488 +
+0489 RCL 14                    'alpha
+0490 X<Y?
+0491 GTO 34                    '-> losing-looking capture?
+0492 GTO 41                    '-> node finished
+0493 LBL 34                    'losing-looking capture?
+0494 RCL 13                    'temp / sprite code / capture key
+0495 1000000
+0496 ÷
+0497 IP
+0498 10
+0499 MOD
+0500 7
+0501 X<>Y
+0502 -
+0503 69
+0504 +
+0505 STO 39                    'temp square
+0506 RCL IND 39
+0507 RCL 13                    'temp / sprite code / capture key
+0508 10000000
+0509 ÷
+0510 IP
+0511 69
+0512 +
+0513 STO 39                    'temp square
+0514 RCL IND 39
+0515 50
+0516 +
+0517 X<Y?
+0518 GTO 35                    '-> skip it if target is defended
+0519 GTO 36                    '-> make move, go one ply deeper
+0520 LBL 35                    'skip it if target is defended
+0521 RCL 13                    'temp / sprite code / capture key
+0522 1000
+0523 MOD
+0524 STO 63                    'attack test: square
+0525 RCL 05                    'side to move (+1 White, -1 Black)
+0526 +/-
+0527 STO 64                    'attack test: attacking side
+0528 XEQ 86                    '-> flag 03 if square R63 attacked by side R64
+0529 FS? 03                    'flag: square attacked / in check
+0530 GTO 32                    '-> next move
+0531 LBL 36                    'make move, go one ply deeper
+0532 RCL 13                    'temp / sprite code / capture key
+0533 1000000
+0534 MOD
+0535 STO 21                    'current move (from*1000+to)
+0536 1
+0537 STO+ 18                   'move-list index
+0538 XEQ 91                    '-> make move R21
+0539 XEQ 42                    '-> save node record for this ply
+0540 RCL 15                    'beta
+0541 +/-
+0542 RCL 14                    'alpha
+0543 +/-
+0544 STO 15                    'beta
+0545 R↓
+0546 STO 14                    'alpha
+0547 1
+0548 STO- 17                   'remaining depth
+0549 STO+ 11                   'ply (search depth so far)
+0550 GTO 29                    '-> enter node
+0551 LBL 37                    'king capturable: last move illegal
+0552 10000
+0553 STO 35                    'value returned / Chess960 number
+0554 LBL 38                    'return value to parent
 0555 RCL 11                    'ply (search depth so far)
-0556 17
-0557 ×
-0558 220
-0559 +
-0560 STO 12                    'pointer
-0561 RCL 14                    'alpha
-0562 STO IND 12
-0563 1
-0564 STO+ 12                   'pointer
-0565 RCL 15                    'beta
-0566 STO IND 12
-0567 1
-0568 STO+ 12                   'pointer
-0569 RCL 16                    'best score at this node
-0570 STO IND 12
-0571 1
-0572 STO+ 12                   'pointer
-0573 RCL 17                    'remaining depth
-0574 STO IND 12
-0575 1
-0576 STO+ 12                   'pointer
-0577 RCL 18                    'move-list index
-0578 STO IND 12
-0579 1
-0580 STO+ 12                   'pointer
-0581 RCL 19                    'end of captures in list
-0582 STO IND 12
-0583 1
-0584 STO+ 12                   'pointer
-0585 RCL 20                    'start of quiet moves in list
-0586 STO IND 12
-0587 1
-0588 STO+ 12                   'pointer
-0589 RCL 21                    'current move (from*1000+to)
-0590 STO IND 12
-0591 1
-0592 STO+ 12                   'pointer
-0593 RCL 22                    'move: from square
-0594 STO IND 12
-0595 1
-0596 STO+ 12                   'pointer
-0597 RCL 23                    'move: to square
-0598 STO IND 12
-0599 1
-0600 STO+ 12                   'pointer
-0601 RCL 24                    'move: moving piece
-0602 STO IND 12
-0603 1
-0604 STO+ 12                   'pointer
-0605 RCL 25                    'move: captured piece
-0606 STO IND 12
-0607 1
-0608 STO+ 12                   'pointer
-0609 RCL 26                    'undo: old en-passant square
-0610 STO IND 12
-0611 1
-0612 STO+ 12                   'pointer
-0613 RCL 27                    'undo: old castling rights
-0614 STO IND 12
-0615 1
-0616 STO+ 12                   'pointer
-0617 RCL 28                    'undo: old score
+0556 X=0?
+0557 RTN
+0558 1
+0559 STO- 11                   'ply (search depth so far)
+0560 XEQ 43                    '-> restore node record for this ply
+0561 XEQ H                     '-> undo last move
+0562 RCL 35                    'value returned / Chess960 number
+0563 +/-
+0564 RCL 16                    'best score at this node
+0565 X<Y?
+0566 GTO 39                    '-> new best move
+0567 GTO 40                    '-> raise alpha, test cutoff
+0568 LBL 39                    'new best move
+0569 X<>Y
+0570 STO 16                    'best score at this node
+0571 RCL 11                    'ply (search depth so far)
+0572 X≠0?
+0573 GTO 40                    '-> raise alpha, test cutoff
+0574 RCL 21                    'current move (from*1000+to)
+0575 STO 31                    'best root move
+0576 LBL 40                    'raise alpha, test cutoff
+0577 RCL 14                    'alpha
+0578 RCL 35                    'value returned / Chess960 number
+0579 +/-
+0580 X>Y?
+0581 STO 14                    'alpha
+0582 RCL 15                    'beta
+0583 RCL 14                    'alpha
+0584 X<Y?
+0585 GTO 32                    '-> next move
+0586 LBL 41                    'node finished
+0587 RCL 16                    'best score at this node
+0588 STO 35                    'value returned / Chess960 number
+0589 RCL 17                    'remaining depth
+0590 X≤0?
+0591 GTO 38                    '-> return value to parent
+0592 RCL 16                    'best score at this node
+0593 10000
+0594 +/-
+0595 X<Y?
+0596 GTO 38                    '-> return value to parent
+0597 0
+0598 STO 35                    'value returned / Chess960 number
+0599 RCL 11                    'ply (search depth so far)
+0600 X=0?
+0601 STO 31                    'best root move
+0602 XEQ 44                    '-> flag 03 if side to move in check
+0603 FC? 03                    'flag: square attacked / in check
+0604 GTO 38                    '-> return value to parent
+0605 RCL 11                    'ply (search depth so far)
+0606 9000
+0607 -
+0608 STO 35                    'value returned / Chess960 number
+0609 GTO 38                    '-> return value to parent
+0610 LBL 42                    'save node record for this ply
+0611 RCL 11                    'ply (search depth so far)
+0612 17
+0613 ×
+0614 220
+0615 +
+0616 STO 12                    'pointer
+0617 RCL 14                    'alpha
 0618 STO IND 12
 0619 1
 0620 STO+ 12                   'pointer
-0621 RCL 29                    'move type (1 e.p., 2 castle)
+0621 RCL 15                    'beta
 0622 STO IND 12
 0623 1
 0624 STO+ 12                   'pointer
-0625 RCL 30                    'move-list base for this ply
+0625 RCL 16                    'best score at this node
 0626 STO IND 12
 0627 1
 0628 STO+ 12                   'pointer
-0629 RTN
-0630 LBL 43                    'restore node record for this ply
-0631 RCL 11                    'ply (search depth so far)
-0632 17
-0633 ×
-0634 220
-0635 +
-0636 STO 12                    'pointer
-0637 RCL IND 12
-0638 STO 14                    'alpha
+0629 RCL 17                    'remaining depth
+0630 STO IND 12
+0631 1
+0632 STO+ 12                   'pointer
+0633 RCL 18                    'move-list index
+0634 STO IND 12
+0635 1
+0636 STO+ 12                   'pointer
+0637 RCL 19                    'end of captures in list
+0638 STO IND 12
 0639 1
 0640 STO+ 12                   'pointer
-0641 RCL IND 12
-0642 STO 15                    'beta
+0641 RCL 20                    'start of quiet moves in list
+0642 STO IND 12
 0643 1
 0644 STO+ 12                   'pointer
-0645 RCL IND 12
-0646 STO 16                    'best score at this node
+0645 RCL 21                    'current move (from*1000+to)
+0646 STO IND 12
 0647 1
 0648 STO+ 12                   'pointer
-0649 RCL IND 12
-0650 STO 17                    'remaining depth
+0649 RCL 22                    'move: from square
+0650 STO IND 12
 0651 1
 0652 STO+ 12                   'pointer
-0653 RCL IND 12
-0654 STO 18                    'move-list index
+0653 RCL 23                    'move: to square
+0654 STO IND 12
 0655 1
 0656 STO+ 12                   'pointer
-0657 RCL IND 12
-0658 STO 19                    'end of captures in list
+0657 RCL 24                    'move: moving piece
+0658 STO IND 12
 0659 1
 0660 STO+ 12                   'pointer
-0661 RCL IND 12
-0662 STO 20                    'start of quiet moves in list
+0661 RCL 25                    'move: captured piece
+0662 STO IND 12
 0663 1
 0664 STO+ 12                   'pointer
-0665 RCL IND 12
-0666 STO 21                    'current move (from*1000+to)
+0665 RCL 26                    'undo: old en-passant square
+0666 STO IND 12
 0667 1
 0668 STO+ 12                   'pointer
-0669 RCL IND 12
-0670 STO 22                    'move: from square
+0669 RCL 27                    'undo: old castling rights
+0670 STO IND 12
 0671 1
 0672 STO+ 12                   'pointer
-0673 RCL IND 12
-0674 STO 23                    'move: to square
+0673 RCL 28                    'undo: old score
+0674 STO IND 12
 0675 1
 0676 STO+ 12                   'pointer
-0677 RCL IND 12
-0678 STO 24                    'move: moving piece
+0677 RCL 29                    'move type (1 e.p., 2 castle)
+0678 STO IND 12
 0679 1
 0680 STO+ 12                   'pointer
-0681 RCL IND 12
-0682 STO 25                    'move: captured piece
+0681 RCL 30                    'move-list base for this ply
+0682 STO IND 12
 0683 1
 0684 STO+ 12                   'pointer
-0685 RCL IND 12
-0686 STO 26                    'undo: old en-passant square
-0687 1
-0688 STO+ 12                   'pointer
-0689 RCL IND 12
-0690 STO 27                    'undo: old castling rights
-0691 1
-0692 STO+ 12                   'pointer
+0685 RTN
+0686 LBL 43                    'restore node record for this ply
+0687 RCL 11                    'ply (search depth so far)
+0688 17
+0689 ×
+0690 220
+0691 +
+0692 STO 12                    'pointer
 0693 RCL IND 12
-0694 STO 28                    'undo: old score
+0694 STO 14                    'alpha
 0695 1
 0696 STO+ 12                   'pointer
 0697 RCL IND 12
-0698 STO 29                    'move type (1 e.p., 2 castle)
+0698 STO 15                    'beta
 0699 1
 0700 STO+ 12                   'pointer
 0701 RCL IND 12
-0702 STO 30                    'move-list base for this ply
+0702 STO 16                    'best score at this node
 0703 1
 0704 STO+ 12                   'pointer
-0705 RTN
-0706 LBL 44                    'flag 03 if side to move in check
-0707 19
-0708 RCL 05                    'side to move (+1 White, -1 Black)
-0709 -
-0710 2
-0711 ÷
-0712 RCL IND ST X
-0713 STO 63                    'attack test: square
-0714 RCL 05                    'side to move (+1 White, -1 Black)
-0715 +/-
-0716 STO 64                    'attack test: attacking side
-0717 GTO 86                    '-> flag 03 if square R63 attacked by side R64
-0718 LBL 45                    'flag 03 if mover's king is attacked
-0719 RCL 05                    'side to move (+1 White, -1 Black)
-0720 19
-0721 +
-0722 2
-0723 ÷
-0724 RCL IND ST X
-0725 STO 63                    'attack test: square
-0726 RCL 05                    'side to move (+1 White, -1 Black)
-0727 STO 64                    'attack test: attacking side
-0728 GTO 86                    '-> flag 03 if square R63 attacked by side R64
-0729 LBL 46                    'generate moves at ply 0
-0730 0
-0731 STO 11                    'ply (search depth so far)
-0732 360
-0733 STO 30                    'move-list base for this ply
-0734 CF 01                     'flag: quiescence (captures only)
-0735 GTO 50                    '-> generate pseudo-legal moves
-0736 LBL 47                    'flag 05 if side to move has a legal move
-0737 CF 05                     'flag: side to move has a legal move
-0738 XEQ 46                    '-> generate moves at ply 0
-0739 RCL 30                    'move-list base for this ply
-0740 STO 18                    'move-list index
-0741 LBL 48                    'next move
-0742 RCL 18                    'move-list index
-0743 RCL 19                    'end of captures in list
-0744 X≠Y?
-0745 GTO 49                    '-> end of move list?
-0746 RCL 20                    'start of quiet moves in list
-0747 STO 18                    'move-list index
-0748 LBL 49                    'end of move list?
-0749 RCL 30                    'move-list base for this ply
-0750 80
-0751 +
-0752 RCL 18                    'move-list index
-0753 X=Y?
-0754 RTN
-0755 RCL IND ST X
-0756 1000000
-0757 MOD
-0758 STO 21                    'current move (from*1000+to)
+0705 RCL IND 12
+0706 STO 17                    'remaining depth
+0707 1
+0708 STO+ 12                   'pointer
+0709 RCL IND 12
+0710 STO 18                    'move-list index
+0711 1
+0712 STO+ 12                   'pointer
+0713 RCL IND 12
+0714 STO 19                    'end of captures in list
+0715 1
+0716 STO+ 12                   'pointer
+0717 RCL IND 12
+0718 STO 20                    'start of quiet moves in list
+0719 1
+0720 STO+ 12                   'pointer
+0721 RCL IND 12
+0722 STO 21                    'current move (from*1000+to)
+0723 1
+0724 STO+ 12                   'pointer
+0725 RCL IND 12
+0726 STO 22                    'move: from square
+0727 1
+0728 STO+ 12                   'pointer
+0729 RCL IND 12
+0730 STO 23                    'move: to square
+0731 1
+0732 STO+ 12                   'pointer
+0733 RCL IND 12
+0734 STO 24                    'move: moving piece
+0735 1
+0736 STO+ 12                   'pointer
+0737 RCL IND 12
+0738 STO 25                    'move: captured piece
+0739 1
+0740 STO+ 12                   'pointer
+0741 RCL IND 12
+0742 STO 26                    'undo: old en-passant square
+0743 1
+0744 STO+ 12                   'pointer
+0745 RCL IND 12
+0746 STO 27                    'undo: old castling rights
+0747 1
+0748 STO+ 12                   'pointer
+0749 RCL IND 12
+0750 STO 28                    'undo: old score
+0751 1
+0752 STO+ 12                   'pointer
+0753 RCL IND 12
+0754 STO 29                    'move type (1 e.p., 2 castle)
+0755 1
+0756 STO+ 12                   'pointer
+0757 RCL IND 12
+0758 STO 30                    'move-list base for this ply
 0759 1
-0760 STO+ 18                   'move-list index
-0761 XEQ 91                    '-> make move R21
-0762 XEQ 45                    '-> flag 03 if mover's king is attacked
-0763 XEQ H                     '-> undo last move
-0764 FC? 03                    'flag: square attacked / in check
-0765 SF 05                     'flag: side to move has a legal move
-0766 FS? 05                    'flag: side to move has a legal move
-0767 RTN
-0768 GTO 48                    '-> next move
-0769 LBL 50                    'generate pseudo-legal moves
-0770 CF 02                     'flag: king can be captured
-0771 RCL 30                    'move-list base for this ply
-0772 STO 19                    'end of captures in list
-0773 80
-0774 +
-0775 STO 20                    'start of quiet moves in list
-0776 RCL 05                    'side to move (+1 White, -1 Black)
-0777 8
-0778 ×
-0779 9
-0780 X<>Y
-0781 -
-0782 1000
-0783 +
-0784 STO 61                    'movegen: piece-list pointer
-0785 16
-0786 +
-0787 STO 62                    'movegen: piece-list end
-0788 LBL 51                    'next piece in piece list
-0789 RCL 62                    'movegen: piece-list end
-0790 RCL 61                    'movegen: piece-list pointer
-0791 X=Y?
-0792 RTN
-0793 RCL IND ST X
-0794 1
-0795 STO+ 61                   'movegen: piece-list pointer
-0796 R↓
-0797 X=0?
-0798 GTO 51                    '-> next piece in piece list
-0799 STO 56                    'movegen: from square
-0800 RCL IND ST X
-0801 ABS
-0802 IP
-0803 STO 82                    'movegen: moving piece type
-0804 3
-0805 X>Y?
-0806 GTO 52                    '-> pawn or knight
-0807 X=Y?
-0808 GTO 54                    '-> bishop
-0809 R↓
-0810 5
-0811 X>Y?
-0812 GTO 55                    '-> rook
-0813 X=Y?
-0814 GTO 56                    '-> queen
-0815 XEQ 68                    '-> king moves
-0816 GTO 57                    '-> piece done
-0817 LBL 52                    'pawn or knight
-0818 R↓
-0819 1
-0820 X=Y?
-0821 GTO 53                    '-> pawn
-0822 XEQ 64                    '-> knight moves
-0823 GTO 57                    '-> piece done
-0824 LBL 53                    'pawn
-0825 XEQ 58                    '-> pawn moves
-0826 GTO 57                    '-> piece done
-0827 LBL 54                    'bishop
-0828 XEQ 65                    '-> bishop moves
-0829 GTO 57                    '-> piece done
-0830 LBL 55                    'rook
-0831 XEQ 66                    '-> rook moves
-0832 GTO 57                    '-> piece done
-0833 LBL 56                    'queen
-0834 XEQ 67                    '-> queen moves
-0835 LBL 57                    'piece done
-0836 FS? 02                    'flag: king can be captured
-0837 RTN
-0838 GTO 51                    '-> next piece in piece list
-0839 LBL 58                    'pawn moves
-0840 RCL 05                    'side to move (+1 White, -1 Black)
-0841 10
-0842 ×
-0843 STO 68                    'pawn step (+10/-10)
-0844 RCL 56                    'movegen: from square
-0845 +
-0846 STO 59                    'movegen: target square
-0847 RCL IND 59
-0848 X≠0?
-0849 GTO 59                    '-> pawn captures
-0850 XEQ 62                    '-> pawn push (promotion to capture list)
-0851 RCL 56                    'movegen: from square
-0852 10
-0853 ÷
-0854 IP
-0855 RCL 05                    'side to move (+1 White, -1 Black)
-0856 2.5
-0857 ×
-0858 15.5
-0859 X<>Y
-0860 -
-0861 X≠Y?
-0862 GTO 59                    '-> pawn captures
-0863 RCL 68                    'pawn step (+10/-10)
-0864 STO+ 59                   'movegen: target square
-0865 RCL IND 59
-0866 X=0?
-0867 XEQ 69                    '-> add quiet move
-0868 LBL 59                    'pawn captures
-0869 RCL 56                    'movegen: from square
-0870 RCL 68                    'pawn step (+10/-10)
-0871 +
-0872 1
-0873 -
-0874 XEQ 60                    '-> pawn capture towards square X
-0875 FS? 02                    'flag: king can be captured
-0876 RTN
-0877 RCL 56                    'movegen: from square
-0878 RCL 68                    'pawn step (+10/-10)
-0879 +
-0880 1
-0881 +
-0882 LBL 60                    'pawn capture towards square X
-0883 STO 59                    'movegen: target square
-0884 RCL 07                    'en-passant square
-0885 X=Y?
-0886 GTO 61                    '-> en-passant capture
-0887 RCL IND 59
-0888 RCL 05                    'side to move (+1 White, -1 Black)
-0889 ×
-0890 X<0?
-0891 GTO 73                    '-> occupied target: capture?
-0892 RTN
-0893 LBL 61                    'en-passant capture
-0894 1
-0895 STO 13                    'temp / sprite code / capture key
-0896 GTO 70                    '-> add capture, sorted MVV/LVA
-0897 LBL 62                    'pawn push (promotion to capture list)
-0898 RCL 59                    'movegen: target square
-0899 190
-0900 X<Y?
-0901 GTO 63                    '-> promotion
-0902 RCL 59                    'movegen: target square
-0903 130
-0904 X>Y?
-0905 GTO 63                    '-> promotion
-0906 GTO 69                    '-> add quiet move
-0907 LBL 63                    'promotion
-0908 5
-0909 STO 13                    'temp / sprite code / capture key
-0910 GTO 70                    '-> add capture, sorted MVV/LVA
-0911 LBL 64                    'knight moves
-0912 86
-0913 STO 57                    'movegen: direction pointer
-0914 GTO 77                    '-> stepper: next direction
-0915 LBL 65                    'bishop moves
-0916 44
-0917 STO 57                    'movegen: direction pointer
-0918 GTO 74                    '-> slider: next direction
-0919 LBL 66                    'rook moves
-0920 95
-0921 STO 57                    'movegen: direction pointer
-0922 GTO 74                    '-> slider: next direction
-0923 LBL 67                    'queen moves
-0924 40
-0925 STO 57                    'movegen: direction pointer
-0926 GTO 74                    '-> slider: next direction
-0927 LBL 68                    'king moves
-0928 40
-0929 STO 57                    'movegen: direction pointer
-0930 XEQ 77                    '-> stepper: next direction
-0931 FS? 02                    'flag: king can be captured
-0932 RTN
-0933 FS? 01                    'flag: quiescence (captures only)
+0760 STO+ 12                   'pointer
+0761 RTN
+0762 LBL 44                    'flag 03 if side to move in check
+0763 19
+0764 RCL 05                    'side to move (+1 White, -1 Black)
+0765 -
+0766 2
+0767 ÷
+0768 RCL IND ST X
+0769 STO 63                    'attack test: square
+0770 RCL 05                    'side to move (+1 White, -1 Black)
+0771 +/-
+0772 STO 64                    'attack test: attacking side
+0773 GTO 86                    '-> flag 03 if square R63 attacked by side R64
+0774 LBL 45                    'flag 03 if mover's king is attacked
+0775 RCL 05                    'side to move (+1 White, -1 Black)
+0776 19
+0777 +
+0778 2
+0779 ÷
+0780 RCL IND ST X
+0781 STO 63                    'attack test: square
+0782 RCL 05                    'side to move (+1 White, -1 Black)
+0783 STO 64                    'attack test: attacking side
+0784 GTO 86                    '-> flag 03 if square R63 attacked by side R64
+0785 LBL 46                    'generate moves at ply 0
+0786 0
+0787 STO 11                    'ply (search depth so far)
+0788 360
+0789 STO 30                    'move-list base for this ply
+0790 CF 01                     'flag: quiescence (captures only)
+0791 GTO 50                    '-> generate pseudo-legal moves
+0792 LBL 47                    'flag 05 if side to move has a legal move
+0793 CF 05                     'flag: side to move has a legal move
+0794 XEQ 46                    '-> generate moves at ply 0
+0795 RCL 30                    'move-list base for this ply
+0796 STO 18                    'move-list index
+0797 LBL 48                    'next move
+0798 RCL 18                    'move-list index
+0799 RCL 19                    'end of captures in list
+0800 X≠Y?
+0801 GTO 49                    '-> end of move list?
+0802 RCL 20                    'start of quiet moves in list
+0803 STO 18                    'move-list index
+0804 LBL 49                    'end of move list?
+0805 RCL 30                    'move-list base for this ply
+0806 80
+0807 +
+0808 RCL 18                    'move-list index
+0809 X=Y?
+0810 RTN
+0811 RCL IND ST X
+0812 1000000
+0813 MOD
+0814 STO 21                    'current move (from*1000+to)
+0815 1
+0816 STO+ 18                   'move-list index
+0817 XEQ 91                    '-> make move R21
+0818 XEQ 45                    '-> flag 03 if mover's king is attacked
+0819 XEQ H                     '-> undo last move
+0820 FC? 03                    'flag: square attacked / in check
+0821 SF 05                     'flag: side to move has a legal move
+0822 FS? 05                    'flag: side to move has a legal move
+0823 RTN
+0824 GTO 48                    '-> next move
+0825 LBL 50                    'generate pseudo-legal moves
+0826 CF 02                     'flag: king can be captured
+0827 RCL 30                    'move-list base for this ply
+0828 STO 19                    'end of captures in list
+0829 RCL 11                    'ply (search depth so far)
+0830 350
+0831 +
+0832 RCL IND ST X
+0833 STO 20                    'start of quiet moves in list
+0834 RCL 05                    'side to move (+1 White, -1 Black)
+0835 8
+0836 ×
+0837 9
+0838 X<>Y
+0839 -
+0840 800
+0841 +
+0842 STO 61                    'movegen: piece-list pointer
+0843 16
+0844 +
+0845 STO 62                    'movegen: piece-list end
+0846 LBL 51                    'next piece in piece list
+0847 RCL 62                    'movegen: piece-list end
+0848 RCL 61                    'movegen: piece-list pointer
+0849 X=Y?
+0850 RTN
+0851 RCL IND ST X
+0852 1
+0853 STO+ 61                   'movegen: piece-list pointer
+0854 R↓
+0855 X=0?
+0856 GTO 51                    '-> next piece in piece list
+0857 STO 56                    'movegen: from square
+0858 RCL IND ST X
+0859 ABS
+0860 IP
+0861 STO 82                    'movegen: moving piece type
+0862 3
+0863 X>Y?
+0864 GTO 52                    '-> pawn or knight
+0865 X=Y?
+0866 GTO 54                    '-> bishop
+0867 R↓
+0868 5
+0869 X>Y?
+0870 GTO 55                    '-> rook
+0871 X=Y?
+0872 GTO 56                    '-> queen
+0873 XEQ 68                    '-> king moves
+0874 GTO 57                    '-> piece done
+0875 LBL 52                    'pawn or knight
+0876 R↓
+0877 1
+0878 X=Y?
+0879 GTO 53                    '-> pawn
+0880 XEQ 64                    '-> knight moves
+0881 GTO 57                    '-> piece done
+0882 LBL 53                    'pawn
+0883 XEQ 58                    '-> pawn moves
+0884 GTO 57                    '-> piece done
+0885 LBL 54                    'bishop
+0886 XEQ 65                    '-> bishop moves
+0887 GTO 57                    '-> piece done
+0888 LBL 55                    'rook
+0889 XEQ 66                    '-> rook moves
+0890 GTO 57                    '-> piece done
+0891 LBL 56                    'queen
+0892 XEQ 67                    '-> queen moves
+0893 LBL 57                    'piece done
+0894 FS? 02                    'flag: king can be captured
+0895 RTN
+0896 GTO 51                    '-> next piece in piece list
+0897 LBL 58                    'pawn moves
+0898 RCL 05                    'side to move (+1 White, -1 Black)
+0899 10
+0900 ×
+0901 STO 68                    'pawn step (+10/-10)
+0902 RCL 56                    'movegen: from square
+0903 +
+0904 STO 59                    'movegen: target square
+0905 RCL IND 59
+0906 X≠0?
+0907 GTO 59                    '-> pawn captures
+0908 XEQ 62                    '-> pawn push (promotion to capture list)
+0909 RCL 56                    'movegen: from square
+0910 10
+0911 ÷
+0912 IP
+0913 RCL 05                    'side to move (+1 White, -1 Black)
+0914 2.5
+0915 ×
+0916 15.5
+0917 X<>Y
+0918 -
+0919 X≠Y?
+0920 GTO 59                    '-> pawn captures
+0921 RCL 68                    'pawn step (+10/-10)
+0922 STO+ 59                   'movegen: target square
+0923 RCL IND 59
+0924 X=0?
+0925 XEQ 69                    '-> add quiet move
+0926 LBL 59                    'pawn captures
+0927 RCL 56                    'movegen: from square
+0928 RCL 68                    'pawn step (+10/-10)
+0929 +
+0930 1
+0931 -
+0932 XEQ 60                    '-> pawn capture towards square X
+0933 FS? 02                    'flag: king can be captured
 0934 RTN
-0935 RCL 08                    'castling rights (1 WK, 2 WQ, 4 BK, 8 BQ)
-0936 X=0?
-0937 RTN
-0938 GTO 79                    '-> castling (Chess960 rules)
-0939 LBL 69                    'add quiet move
-0940 FS? 01                    'flag: quiescence (captures only)
-0941 RTN
-0942 RCL 20                    'start of quiet moves in list
-0943 RCL 19                    'end of captures in list
-0944 X=Y?
-0945 RTN
-0946 1
-0947 STO- 20                   'start of quiet moves in list
-0948 RCL 56                    'movegen: from square
-0949 1000
-0950 ×
-0951 RCL 59                    'movegen: target square
-0952 +
-0953 STO IND 20
-0954 RTN
-0955 LBL 70                    'add capture, sorted MVV/LVA
-0956 RCL 20                    'start of quiet moves in list
-0957 RCL 19                    'end of captures in list
-0958 X=Y?
-0959 RTN
-0960 RCL 13                    'temp / sprite code / capture key
-0961 10
-0962 ×
-0963 7
-0964 +
-0965 RCL 82                    'movegen: moving piece type
-0966 -
-0967 1000000
-0968 ×
-0969 RCL 56                    'movegen: from square
-0970 1000
-0971 ×
-0972 +
-0973 RCL 59                    'movegen: target square
-0974 +
-0975 STO 13                    'temp / sprite code / capture key
-0976 RCL 19                    'end of captures in list
-0977 STO 39                    'temp square
-0978 LBL 71                    'insertion-sort step
-0979 RCL 39                    'temp square
-0980 RCL 30                    'move-list base for this ply
-0981 X=Y?
-0982 GTO 72                    '-> store capture
-0983 RCL 39                    'temp square
-0984 1
-0985 -
-0986 RCL IND ST X
-0987 RCL 13                    'temp / sprite code / capture key
-0988 X≤Y?
-0989 GTO 72                    '-> store capture
-0990 R↓
-0991 STO IND 39
-0992 1
-0993 STO- 39                   'temp square
-0994 GTO 71                    '-> insertion-sort step
-0995 LBL 72                    'store capture
-0996 RCL 13                    'temp / sprite code / capture key
-0997 STO IND 39
-0998 1
-0999 STO+ 19                   'end of captures in list
-1000 RTN
-1001 LBL 73                    'occupied target: capture?
-1002 ABS
-1003 IP
-1004 X=0?
-1005 RTN
-1006 6
-1007 X=Y?
-1008 SF 02                     'flag: king can be captured
-1009 FS? 02                    'flag: king can be captured
-1010 RTN
-1011 R↓
-1012 STO 13                    'temp / sprite code / capture key
-1013 GTO 70                    '-> add capture, sorted MVV/LVA
-1014 LBL 74                    'slider: next direction
-1015 RCL IND 57
-1016 X=0?
+0935 RCL 56                    'movegen: from square
+0936 RCL 68                    'pawn step (+10/-10)
+0937 +
+0938 1
+0939 +
+0940 LBL 60                    'pawn capture towards square X
+0941 STO 59                    'movegen: target square
+0942 RCL 07                    'en-passant square
+0943 X=Y?
+0944 GTO 61                    '-> en-passant capture
+0945 RCL IND 59
+0946 RCL 05                    'side to move (+1 White, -1 Black)
+0947 ×
+0948 X<0?
+0949 GTO 73                    '-> occupied target: capture?
+0950 RTN
+0951 LBL 61                    'en-passant capture
+0952 1
+0953 STO 13                    'temp / sprite code / capture key
+0954 GTO 70                    '-> add capture, sorted MVV/LVA
+0955 LBL 62                    'pawn push (promotion to capture list)
+0956 RCL 59                    'movegen: target square
+0957 190
+0958 X<Y?
+0959 GTO 63                    '-> promotion
+0960 RCL 59                    'movegen: target square
+0961 130
+0962 X>Y?
+0963 GTO 63                    '-> promotion
+0964 GTO 69                    '-> add quiet move
+0965 LBL 63                    'promotion
+0966 5
+0967 STO 13                    'temp / sprite code / capture key
+0968 GTO 70                    '-> add capture, sorted MVV/LVA
+0969 LBL 64                    'knight moves
+0970 86
+0971 STO 57                    'movegen: direction pointer
+0972 GTO 77                    '-> stepper: next direction
+0973 LBL 65                    'bishop moves
+0974 44
+0975 STO 57                    'movegen: direction pointer
+0976 GTO 74                    '-> slider: next direction
+0977 LBL 66                    'rook moves
+0978 95
+0979 STO 57                    'movegen: direction pointer
+0980 GTO 74                    '-> slider: next direction
+0981 LBL 67                    'queen moves
+0982 40
+0983 STO 57                    'movegen: direction pointer
+0984 GTO 74                    '-> slider: next direction
+0985 LBL 68                    'king moves
+0986 40
+0987 STO 57                    'movegen: direction pointer
+0988 XEQ 77                    '-> stepper: next direction
+0989 FS? 02                    'flag: king can be captured
+0990 RTN
+0991 FS? 01                    'flag: quiescence (captures only)
+0992 RTN
+0993 RCL 08                    'castling rights (1 WK, 2 WQ, 4 BK, 8 BQ)
+0994 X=0?
+0995 RTN
+0996 GTO 79                    '-> castling (Chess960 rules)
+0997 LBL 69                    'add quiet move
+0998 FS? 01                    'flag: quiescence (captures only)
+0999 RTN
+1000 RCL 20                    'start of quiet moves in list
+1001 RCL 19                    'end of captures in list
+1002 X=Y?
+1003 RTN
+1004 1
+1005 STO- 20                   'start of quiet moves in list
+1006 RCL 56                    'movegen: from square
+1007 1000
+1008 ×
+1009 RCL 59                    'movegen: target square
+1010 +
+1011 STO IND 20
+1012 RTN
+1013 LBL 70                    'add capture, sorted MVV/LVA
+1014 RCL 20                    'start of quiet moves in list
+1015 RCL 19                    'end of captures in list
+1016 X=Y?
 1017 RTN
-1018 STO 60                    'movegen: direction
-1019 1
-1020 STO+ 57                   'movegen: direction pointer
-1021 RCL 56                    'movegen: from square
-1022 STO 59                    'movegen: target square
-1023 LBL 75                    'slider: next square on ray
-1024 RCL 60                    'movegen: direction
-1025 STO+ 59                   'movegen: target square
-1026 RCL IND 59
-1027 X≠0?
-1028 GTO 76                    '-> slider: ray blocked
-1029 FC? 01                    'flag: quiescence (captures only)
-1030 XEQ 69                    '-> add quiet move
-1031 GTO 75                    '-> slider: next square on ray
-1032 LBL 76                    'slider: ray blocked
-1033 RCL 05                    'side to move (+1 White, -1 Black)
-1034 ×
-1035 X>0?
-1036 GTO 74                    '-> slider: next direction
-1037 XEQ 73                    '-> occupied target: capture?
-1038 FS? 02                    'flag: king can be captured
-1039 RTN
-1040 GTO 74                    '-> slider: next direction
-1041 LBL 77                    'stepper: next direction
-1042 RCL IND 57
-1043 X=0?
-1044 RTN
-1045 1
-1046 STO+ 57                   'movegen: direction pointer
-1047 R↓
-1048 RCL 56                    'movegen: from square
-1049 +
-1050 STO 59                    'movegen: target square
-1051 RCL IND 59
-1052 X=0?
-1053 GTO 78                    '-> stepper: empty square
-1054 RCL 05                    'side to move (+1 White, -1 Black)
-1055 ×
-1056 X>0?
-1057 GTO 77                    '-> stepper: next direction
-1058 XEQ 73                    '-> occupied target: capture?
-1059 FS? 02                    'flag: king can be captured
-1060 RTN
-1061 GTO 77                    '-> stepper: next direction
-1062 LBL 78                    'stepper: empty square
-1063 FC? 01                    'flag: quiescence (captures only)
-1064 XEQ 69                    '-> add quiet move
-1065 GTO 77                    '-> stepper: next direction
-1066 LBL 79                    'castling (Chess960 rules)
-1067 RCL 05                    'side to move (+1 White, -1 Black)
-1068 1.5
-1069 ×
-1070 2.5
-1071 X<>Y
-1072 -
-1073 STO 39                    'temp square
-1074 RCL 58                    'king-side rook start (White)
-1075 RCL 05                    'side to move (+1 White, -1 Black)
-1076 35
-1077 ×
-1078 -
-1079 35
-1080 +
-1081 STO 13                    'temp / sprite code / capture key
-1082 RCL 05                    'side to move (+1 White, -1 Black)
-1083 35
-1084 ×
-1085 +/-
-1086 155
-1087 +
-1088 7
-1089 +
-1090 STO 68                    'pawn step (+10/-10)
-1091 1
-1092 -
-1093 STO 82                    'movegen: moving piece type
-1094 XEQ 80                    '-> one castling side
-1095 FS? 02                    'flag: king can be captured
-1096 RTN
-1097 RCL 39                    'temp square
-1098 2
-1099 ×
-1100 STO 39                    'temp square
-1101 RCL 36                    'queen-side rook start (White)
-1102 RCL 05                    'side to move (+1 White, -1 Black)
-1103 35
-1104 ×
-1105 -
-1106 35
+1018 RCL 13                    'temp / sprite code / capture key
+1019 10
+1020 ×
+1021 7
+1022 +
+1023 RCL 82                    'movegen: moving piece type
+1024 -
+1025 1000000
+1026 ×
+1027 RCL 56                    'movegen: from square
+1028 1000
+1029 ×
+1030 +
+1031 RCL 59                    'movegen: target square
+1032 +
+1033 STO 13                    'temp / sprite code / capture key
+1034 RCL 19                    'end of captures in list
+1035 STO 39                    'temp square
+1036 LBL 71                    'insertion-sort step
+1037 RCL 39                    'temp square
+1038 RCL 30                    'move-list base for this ply
+1039 X=Y?
+1040 GTO 72                    '-> store capture
+1041 RCL 39                    'temp square
+1042 1
+1043 -
+1044 RCL IND ST X
+1045 RCL 13                    'temp / sprite code / capture key
+1046 X≤Y?
+1047 GTO 72                    '-> store capture
+1048 R↓
+1049 STO IND 39
+1050 1
+1051 STO- 39                   'temp square
+1052 GTO 71                    '-> insertion-sort step
+1053 LBL 72                    'store capture
+1054 RCL 13                    'temp / sprite code / capture key
+1055 STO IND 39
+1056 1
+1057 STO+ 19                   'end of captures in list
+1058 RTN
+1059 LBL 73                    'occupied target: capture?
+1060 ABS
+1061 IP
+1062 X=0?
+1063 RTN
+1064 6
+1065 X=Y?
+1066 SF 02                     'flag: king can be captured
+1067 FS? 02                    'flag: king can be captured
+1068 RTN
+1069 R↓
+1070 STO 13                    'temp / sprite code / capture key
+1071 GTO 70                    '-> add capture, sorted MVV/LVA
+1072 LBL 74                    'slider: next direction
+1073 RCL IND 57
+1074 X=0?
+1075 RTN
+1076 STO 60                    'movegen: direction
+1077 1
+1078 STO+ 57                   'movegen: direction pointer
+1079 RCL 56                    'movegen: from square
+1080 STO 59                    'movegen: target square
+1081 LBL 75                    'slider: next square on ray
+1082 RCL 60                    'movegen: direction
+1083 STO+ 59                   'movegen: target square
+1084 RCL IND 59
+1085 X≠0?
+1086 GTO 76                    '-> slider: ray blocked
+1087 FC? 01                    'flag: quiescence (captures only)
+1088 XEQ 69                    '-> add quiet move
+1089 GTO 75                    '-> slider: next square on ray
+1090 LBL 76                    'slider: ray blocked
+1091 RCL 05                    'side to move (+1 White, -1 Black)
+1092 ×
+1093 X>0?
+1094 GTO 74                    '-> slider: next direction
+1095 XEQ 73                    '-> occupied target: capture?
+1096 FS? 02                    'flag: king can be captured
+1097 RTN
+1098 GTO 74                    '-> slider: next direction
+1099 LBL 77                    'stepper: next direction
+1100 RCL IND 57
+1101 X=0?
+1102 RTN
+1103 1
+1104 STO+ 57                   'movegen: direction pointer
+1105 R↓
+1106 RCL 56                    'movegen: from square
 1107 +
-1108 STO 13                    'temp / sprite code / capture key
-1109 RCL 05                    'side to move (+1 White, -1 Black)
-1110 35
-1111 ×
-1112 +/-
-1113 155
-1114 +
-1115 3
-1116 +
-1117 STO 68                    'pawn step (+10/-10)
-1118 1
-1119 +
-1120 STO 82                    'movegen: moving piece type
-1121 LBL 80                    'one castling side
-1122 RCL 08                    'castling rights (1 WK, 2 WQ, 4 BK, 8 BQ)
-1123 RCL 39                    'temp square
-1124 ÷
-1125 IP
-1126 2
-1127 MOD
-1128 X=0?
-1129 RTN
-1130 RCL 56                    'movegen: from square
-1131 RCL 13                    'temp / sprite code / capture key
-1132 X>Y?
-1133 X<>Y
-1134 RCL 68                    'pawn step (+10/-10)
-1135 X>Y?
-1136 X<>Y
-1137 RCL 82                    'movegen: moving piece type
-1138 X>Y?
-1139 X<>Y
-1140 STO 60                    'movegen: direction
-1141 RCL 56                    'movegen: from square
-1142 RCL 13                    'temp / sprite code / capture key
-1143 X<Y?
-1144 X<>Y
-1145 RCL 68                    'pawn step (+10/-10)
-1146 X<Y?
-1147 X<>Y
-1148 RCL 82                    'movegen: moving piece type
-1149 X<Y?
-1150 X<>Y
-1151 STO 84                    'draw loop: rank
-1152 LBL 81                    'castling: squares between empty?
-1153 RCL IND 60
-1154 X=0?
-1155 GTO 82                    '-> next square
-1156 RCL 60                    'movegen: direction
-1157 RCL 56                    'movegen: from square
-1158 X=Y?
-1159 GTO 82                    '-> next square
-1160 RCL 60                    'movegen: direction
-1161 RCL 13                    'temp / sprite code / capture key
-1162 X=Y?
-1163 GTO 82                    '-> next square
-1164 RTN
-1165 LBL 82                    'next square
-1166 RCL 60                    'movegen: direction
-1167 RCL 84                    'draw loop: rank
-1168 X=Y?
-1169 GTO 83                    '-> castling: king path not attacked?
-1170 1
-1171 STO+ 60                   'movegen: direction
-1172 GTO 81                    '-> castling: squares between empty?
-1173 LBL 83                    'castling: king path not attacked?
-1174 RCL IND 56
-1175 STO 82                    'movegen: moving piece type
-1176 0
-1177 STO IND 56
-1178 RCL 05                    'side to move (+1 White, -1 Black)
-1179 +/-
-1180 STO 64                    'attack test: attacking side
-1181 RCL 56                    'movegen: from square
-1182 RCL 68                    'pawn step (+10/-10)
-1183 X>Y?
-1184 X<>Y
-1185 STO 60                    'movegen: direction
-1186 RCL 56                    'movegen: from square
-1187 RCL 68                    'pawn step (+10/-10)
-1188 X<Y?
-1189 X<>Y
-1190 STO 84                    'draw loop: rank
-1191 LBL 84                    'test next square
-1192 RCL 60                    'movegen: direction
-1193 STO 63                    'attack test: square
-1194 XEQ 86                    '-> flag 03 if square R63 attacked by side R64
-1195 FS? 03                    'flag: square attacked / in check
-1196 GTO 85                    '-> put the king back; add the move
-1197 RCL 60                    'movegen: direction
-1198 RCL 84                    'draw loop: rank
-1199 X=Y?
-1200 GTO 85                    '-> put the king back; add the move
-1201 1
-1202 STO+ 60                   'movegen: direction
-1203 GTO 84                    '-> test next square
-1204 LBL 85                    'put the king back; add the move
-1205 RCL 82                    'movegen: moving piece type
-1206 STO IND 56
-1207 FS? 03                    'flag: square attacked / in check
-1208 RTN
-1209 RCL 13                    'temp / sprite code / capture key
-1210 STO 59                    'movegen: target square
-1211 GTO 69                    '-> add quiet move
-1212 LBL 86                    'flag 03 if square R63 attacked by side R64
-1213 CF 03                     'flag: square attacked / in check
-1214 1
-1215 STO 69                    'attack test: piece type sought
-1216 RCL 64                    'attack test: attacking side
-1217 10
-1218 ×
-1219 RCL 63                    'attack test: square
-1220 X<>Y
-1221 -
-1222 STO 66                    'attack test: walking square
-1223 1
-1224 -
-1225 XEQ 87                    '-> attacker of wanted type on square X?
-1226 RCL 66                    'attack test: walking square
-1227 1
-1228 +
-1229 XEQ 87                    '-> attacker of wanted type on square X?
-1230 FS? 03                    'flag: square attacked / in check
-1231 RTN
-1232 2
-1233 STO 69                    'attack test: piece type sought
-1234 86
-1235 STO 65                    'attack test: direction pointer
-1236 94
-1237 STO 67                    'attack test: direction end
-1238 XEQ 88                    '-> knight/king attackers
-1239 FS? 03                    'flag: square attacked / in check
-1240 RTN
-1241 6
-1242 STO 69                    'attack test: piece type sought
-1243 40
-1244 STO 65                    'attack test: direction pointer
-1245 48
-1246 STO 67                    'attack test: direction end
-1247 XEQ 88                    '-> knight/king attackers
-1248 FS? 03                    'flag: square attacked / in check
-1249 RTN
-1250 4
-1251 STO 69                    'attack test: piece type sought
-1252 40
-1253 STO 65                    'attack test: direction pointer
-1254 44
-1255 STO 67                    'attack test: direction end
-1256 XEQ 89                    '-> slider attackers: next direction
-1257 FS? 03                    'flag: square attacked / in check
-1258 RTN
-1259 3
-1260 STO 69                    'attack test: piece type sought
-1261 44
-1262 STO 65                    'attack test: direction pointer
-1263 48
-1264 STO 67                    'attack test: direction end
-1265 GTO 89                    '-> slider attackers: next direction
-1266 LBL 87                    'attacker of wanted type on square X?
-1267 RCL IND ST X
-1268 RCL 64                    'attack test: attacking side
-1269 ×
-1270 IP
-1271 RCL 69                    'attack test: piece type sought
-1272 X=Y?
-1273 SF 03                     'flag: square attacked / in check
-1274 RTN
-1275 LBL 88                    'knight/king attackers
-1276 RCL 67                    'attack test: direction end
-1277 RCL 65                    'attack test: direction pointer
-1278 X=Y?
-1279 RTN
-1280 RCL IND ST X
-1281 RCL 63                    'attack test: square
-1282 +
+1108 STO 59                    'movegen: target square
+1109 RCL IND 59
+1110 X=0?
+1111 GTO 78                    '-> stepper: empty square
+1112 RCL 05                    'side to move (+1 White, -1 Black)
+1113 ×
+1114 X>0?
+1115 GTO 77                    '-> stepper: next direction
+1116 XEQ 73                    '-> occupied target: capture?
+1117 FS? 02                    'flag: king can be captured
+1118 RTN
+1119 GTO 77                    '-> stepper: next direction
+1120 LBL 78                    'stepper: empty square
+1121 FC? 01                    'flag: quiescence (captures only)
+1122 XEQ 69                    '-> add quiet move
+1123 GTO 77                    '-> stepper: next direction
+1124 LBL 79                    'castling (Chess960 rules)
+1125 RCL 05                    'side to move (+1 White, -1 Black)
+1126 1.5
+1127 ×
+1128 2.5
+1129 X<>Y
+1130 -
+1131 STO 39                    'temp square
+1132 RCL 58                    'king-side rook start (White)
+1133 RCL 05                    'side to move (+1 White, -1 Black)
+1134 35
+1135 ×
+1136 -
+1137 35
+1138 +
+1139 STO 13                    'temp / sprite code / capture key
+1140 RCL 05                    'side to move (+1 White, -1 Black)
+1141 35
+1142 ×
+1143 +/-
+1144 155
+1145 +
+1146 7
+1147 +
+1148 STO 68                    'pawn step (+10/-10)
+1149 1
+1150 -
+1151 STO 82                    'movegen: moving piece type
+1152 XEQ 80                    '-> one castling side
+1153 FS? 02                    'flag: king can be captured
+1154 RTN
+1155 RCL 39                    'temp square
+1156 2
+1157 ×
+1158 STO 39                    'temp square
+1159 RCL 36                    'queen-side rook start (White)
+1160 RCL 05                    'side to move (+1 White, -1 Black)
+1161 35
+1162 ×
+1163 -
+1164 35
+1165 +
+1166 STO 13                    'temp / sprite code / capture key
+1167 RCL 05                    'side to move (+1 White, -1 Black)
+1168 35
+1169 ×
+1170 +/-
+1171 155
+1172 +
+1173 3
+1174 +
+1175 STO 68                    'pawn step (+10/-10)
+1176 1
+1177 +
+1178 STO 82                    'movegen: moving piece type
+1179 LBL 80                    'one castling side
+1180 RCL 08                    'castling rights (1 WK, 2 WQ, 4 BK, 8 BQ)
+1181 RCL 39                    'temp square
+1182 ÷
+1183 IP
+1184 2
+1185 MOD
+1186 X=0?
+1187 RTN
+1188 RCL 56                    'movegen: from square
+1189 RCL 13                    'temp / sprite code / capture key
+1190 X>Y?
+1191 X<>Y
+1192 RCL 68                    'pawn step (+10/-10)
+1193 X>Y?
+1194 X<>Y
+1195 RCL 82                    'movegen: moving piece type
+1196 X>Y?
+1197 X<>Y
+1198 STO 60                    'movegen: direction
+1199 RCL 56                    'movegen: from square
+1200 RCL 13                    'temp / sprite code / capture key
+1201 X<Y?
+1202 X<>Y
+1203 RCL 68                    'pawn step (+10/-10)
+1204 X<Y?
+1205 X<>Y
+1206 RCL 82                    'movegen: moving piece type
+1207 X<Y?
+1208 X<>Y
+1209 STO 84                    'draw loop: rank
+1210 LBL 81                    'castling: squares between empty?
+1211 RCL IND 60
+1212 X=0?
+1213 GTO 82                    '-> next square
+1214 RCL 60                    'movegen: direction
+1215 RCL 56                    'movegen: from square
+1216 X=Y?
+1217 GTO 82                    '-> next square
+1218 RCL 60                    'movegen: direction
+1219 RCL 13                    'temp / sprite code / capture key
+1220 X=Y?
+1221 GTO 82                    '-> next square
+1222 RTN
+1223 LBL 82                    'next square
+1224 RCL 60                    'movegen: direction
+1225 RCL 84                    'draw loop: rank
+1226 X=Y?
+1227 GTO 83                    '-> castling: king path not attacked?
+1228 1
+1229 STO+ 60                   'movegen: direction
+1230 GTO 81                    '-> castling: squares between empty?
+1231 LBL 83                    'castling: king path not attacked?
+1232 RCL IND 56
+1233 STO 82                    'movegen: moving piece type
+1234 0
+1235 STO IND 56
+1236 RCL 05                    'side to move (+1 White, -1 Black)
+1237 +/-
+1238 STO 64                    'attack test: attacking side
+1239 RCL 56                    'movegen: from square
+1240 RCL 68                    'pawn step (+10/-10)
+1241 X>Y?
+1242 X<>Y
+1243 STO 60                    'movegen: direction
+1244 RCL 56                    'movegen: from square
+1245 RCL 68                    'pawn step (+10/-10)
+1246 X<Y?
+1247 X<>Y
+1248 STO 84                    'draw loop: rank
+1249 LBL 84                    'test next square
+1250 RCL 60                    'movegen: direction
+1251 STO 63                    'attack test: square
+1252 XEQ 86                    '-> flag 03 if square R63 attacked by side R64
+1253 FS? 03                    'flag: square attacked / in check
+1254 GTO 85                    '-> put the king back; add the move
+1255 RCL 60                    'movegen: direction
+1256 RCL 84                    'draw loop: rank
+1257 X=Y?
+1258 GTO 85                    '-> put the king back; add the move
+1259 1
+1260 STO+ 60                   'movegen: direction
+1261 GTO 84                    '-> test next square
+1262 LBL 85                    'put the king back; add the move
+1263 RCL 82                    'movegen: moving piece type
+1264 STO IND 56
+1265 FS? 03                    'flag: square attacked / in check
+1266 RTN
+1267 RCL 13                    'temp / sprite code / capture key
+1268 STO 59                    'movegen: target square
+1269 GTO 69                    '-> add quiet move
+1270 LBL 86                    'flag 03 if square R63 attacked by side R64
+1271 CF 03                     'flag: square attacked / in check
+1272 1
+1273 STO 69                    'attack test: piece type sought
+1274 RCL 64                    'attack test: attacking side
+1275 10
+1276 ×
+1277 RCL 63                    'attack test: square
+1278 X<>Y
+1279 -
+1280 STO 66                    'attack test: walking square
+1281 1
+1282 -
 1283 XEQ 87                    '-> attacker of wanted type on square X?
-1284 FS? 03                    'flag: square attacked / in check
-1285 RTN
-1286 1
-1287 STO+ 65                   'attack test: direction pointer
-1288 GTO 88                    '-> knight/king attackers
-1289 LBL 89                    'slider attackers: next direction
-1290 RCL 67                    'attack test: direction end
-1291 RCL 65                    'attack test: direction pointer
-1292 X=Y?
-1293 RTN
-1294 RCL IND ST X
-1295 STO 34                    'ray direction (attack test)
-1296 RCL 63                    'attack test: square
-1297 STO 66                    'attack test: walking square
-1298 LBL 90                    'slider attackers: walk ray
-1299 RCL 34                    'ray direction (attack test)
-1300 STO+ 66                   'attack test: walking square
-1301 RCL IND 66
-1302 X=0?
-1303 GTO 90                    '-> slider attackers: walk ray
-1304 RCL 64                    'attack test: attacking side
-1305 ×
-1306 IP
-1307 5
-1308 X=Y?
-1309 SF 03                     'flag: square attacked / in check
-1310 R↓
-1311 RCL 69                    'attack test: piece type sought
-1312 X=Y?
-1313 SF 03                     'flag: square attacked / in check
-1314 FS? 03                    'flag: square attacked / in check
-1315 RTN
-1316 1
-1317 STO+ 65                   'attack test: direction pointer
-1318 GTO 89                    '-> slider attackers: next direction
-1319 LBL 91                    'make move R21
-1320 RCL 06                    'score, White's view
-1321 STO 28                    'undo: old score
-1322 RCL 07                    'en-passant square
-1323 STO 26                    'undo: old en-passant square
-1324 RCL 08                    'castling rights (1 WK, 2 WQ, 4 BK, 8 BQ)
-1325 STO 27                    'undo: old castling rights
-1326 0
-1327 STO 29                    'move type (1 e.p., 2 castle)
-1328 STO 07                    'en-passant square
-1329 RCL 21                    'current move (from*1000+to)
-1330 1000
-1331 ÷
-1332 IP
-1333 STO 22                    'move: from square
-1334 RCL 21                    'current move (from*1000+to)
-1335 1000
-1336 MOD
-1337 STO 23                    'move: to square
-1338 RCL IND 22
-1339 STO 24                    'move: moving piece
-1340 RCL IND 23
-1341 STO 25                    'move: captured piece
-1342 RCL 05                    'side to move (+1 White, -1 Black)
-1343 ×
-1344 X>0?
-1345 GTO A                     '-> castling move
-1346 RCL 24                    'move: moving piece
-1347 STO 00                    'temp / PST piece
-1348 RCL 22                    'move: from square
-1349 STO 01                    'temp / PST square
-1350 XEQ c                     '-> piece-square value of R00 on R01
-1351 STO- 06                   'score, White's view
-1352 RCL 25                    'move: captured piece
-1353 X=0?
-1354 GTO 92                    '-> capture handled
-1355 STO 00                    'temp / PST piece
-1356 RCL 23                    'move: to square
-1357 STO 01                    'temp / PST square
-1358 XEQ c                     '-> piece-square value of R00 on R01
-1359 STO- 06                   'score, White's view
-1360 RCL 25                    'move: captured piece
-1361 XEQ D                     '-> piece value -> piece-list register
-1362 STO 13                    'temp / sprite code / capture key
-1363 0
-1364 STO IND 13
-1365 LBL 92                    'capture handled
-1366 RCL 24                    'move: moving piece
-1367 ABS
-1368 IP
-1369 1
-1370 X≠Y?
-1371 GTO 96                    '-> not a pawn: king?
-1372 RCL 23                    'move: to square
-1373 RCL 26                    'undo: old en-passant square
-1374 X≠Y?
-1375 GTO 93                    '-> not en passant
-1376 RCL 05                    'side to move (+1 White, -1 Black)
-1377 10
-1378 ×
-1379 RCL 23                    'move: to square
-1380 X<>Y
-1381 -
-1382 STO 39                    'temp square
-1383 RCL IND 39
-1384 STO 25                    'move: captured piece
-1385 STO 00                    'temp / PST piece
-1386 RCL 39                    'temp square
-1387 STO 01                    'temp / PST square
-1388 XEQ c                     '-> piece-square value of R00 on R01
-1389 STO- 06                   'score, White's view
-1390 RCL 25                    'move: captured piece
-1391 XEQ D                     '-> piece value -> piece-list register
-1392 STO 13                    'temp / sprite code / capture key
-1393 0
-1394 STO IND 13
-1395 STO IND 39
-1396 1
-1397 STO 29                    'move type (1 e.p., 2 castle)
-1398 LBL 93                    'not en passant
-1399 RCL 23                    'move: to square
-1400 RCL 22                    'move: from square
-1401 -
-1402 ABS
-1403 20
-1404 X≠Y?
-1405 GTO 94                    '-> not a double push
-1406 RCL 23                    'move: to square
-1407 RCL 22                    'move: from square
-1408 +
-1409 2
-1410 ÷
-1411 STO 07                    'en-passant square
-1412 LBL 94                    'not a double push
-1413 RCL 23                    'move: to square
-1414 190
-1415 X<Y?
-1416 GTO 95                    '-> promotion to queen
-1417 RCL 23                    'move: to square
-1418 130
-1419 X>Y?
-1420 GTO 95                    '-> promotion to queen
-1421 GTO 97                    '-> normal piece
-1422 LBL 95                    'promotion to queen
-1423 RCL 05                    'side to move (+1 White, -1 Black)
-1424 4
-1425 ×
-1426 RCL 24                    'move: moving piece
-1427 +
-1428 GTO 98                    '-> put piece on target square
-1429 LBL 96                    'not a pawn: king?
-1430 R↓
-1431 6
+1284 RCL 66                    'attack test: walking square
+1285 1
+1286 +
+1287 XEQ 87                    '-> attacker of wanted type on square X?
+1288 FS? 03                    'flag: square attacked / in check
+1289 RTN
+1290 2
+1291 STO 69                    'attack test: piece type sought
+1292 86
+1293 STO 65                    'attack test: direction pointer
+1294 94
+1295 STO 67                    'attack test: direction end
+1296 XEQ 88                    '-> knight/king attackers
+1297 FS? 03                    'flag: square attacked / in check
+1298 RTN
+1299 6
+1300 STO 69                    'attack test: piece type sought
+1301 40
+1302 STO 65                    'attack test: direction pointer
+1303 48
+1304 STO 67                    'attack test: direction end
+1305 XEQ 88                    '-> knight/king attackers
+1306 FS? 03                    'flag: square attacked / in check
+1307 RTN
+1308 4
+1309 STO 69                    'attack test: piece type sought
+1310 40
+1311 STO 65                    'attack test: direction pointer
+1312 44
+1313 STO 67                    'attack test: direction end
+1314 XEQ 89                    '-> slider attackers: next direction
+1315 FS? 03                    'flag: square attacked / in check
+1316 RTN
+1317 3
+1318 STO 69                    'attack test: piece type sought
+1319 44
+1320 STO 65                    'attack test: direction pointer
+1321 48
+1322 STO 67                    'attack test: direction end
+1323 GTO 89                    '-> slider attackers: next direction
+1324 LBL 87                    'attacker of wanted type on square X?
+1325 RCL IND ST X
+1326 RCL 64                    'attack test: attacking side
+1327 ×
+1328 IP
+1329 RCL 69                    'attack test: piece type sought
+1330 X=Y?
+1331 SF 03                     'flag: square attacked / in check
+1332 RTN
+1333 LBL 88                    'knight/king attackers
+1334 RCL 67                    'attack test: direction end
+1335 RCL 65                    'attack test: direction pointer
+1336 X=Y?
+1337 RTN
+1338 RCL IND ST X
+1339 RCL 63                    'attack test: square
+1340 +
+1341 XEQ 87                    '-> attacker of wanted type on square X?
+1342 FS? 03                    'flag: square attacked / in check
+1343 RTN
+1344 1
+1345 STO+ 65                   'attack test: direction pointer
+1346 GTO 88                    '-> knight/king attackers
+1347 LBL 89                    'slider attackers: next direction
+1348 RCL 67                    'attack test: direction end
+1349 RCL 65                    'attack test: direction pointer
+1350 X=Y?
+1351 RTN
+1352 RCL IND ST X
+1353 STO 34                    'ray direction (attack test)
+1354 RCL 63                    'attack test: square
+1355 STO 66                    'attack test: walking square
+1356 LBL 90                    'slider attackers: walk ray
+1357 RCL 34                    'ray direction (attack test)
+1358 STO+ 66                   'attack test: walking square
+1359 RCL IND 66
+1360 X=0?
+1361 GTO 90                    '-> slider attackers: walk ray
+1362 RCL 64                    'attack test: attacking side
+1363 ×
+1364 IP
+1365 5
+1366 X=Y?
+1367 SF 03                     'flag: square attacked / in check
+1368 R↓
+1369 RCL 69                    'attack test: piece type sought
+1370 X=Y?
+1371 SF 03                     'flag: square attacked / in check
+1372 FS? 03                    'flag: square attacked / in check
+1373 RTN
+1374 1
+1375 STO+ 65                   'attack test: direction pointer
+1376 GTO 89                    '-> slider attackers: next direction
+1377 LBL 91                    'make move R21
+1378 RCL 06                    'score, White's view
+1379 STO 28                    'undo: old score
+1380 RCL 07                    'en-passant square
+1381 STO 26                    'undo: old en-passant square
+1382 RCL 08                    'castling rights (1 WK, 2 WQ, 4 BK, 8 BQ)
+1383 STO 27                    'undo: old castling rights
+1384 0
+1385 STO 29                    'move type (1 e.p., 2 castle)
+1386 STO 07                    'en-passant square
+1387 RCL 21                    'current move (from*1000+to)
+1388 1000
+1389 ÷
+1390 IP
+1391 STO 22                    'move: from square
+1392 RCL 21                    'current move (from*1000+to)
+1393 1000
+1394 MOD
+1395 STO 23                    'move: to square
+1396 RCL IND 22
+1397 STO 24                    'move: moving piece
+1398 RCL IND 23
+1399 STO 25                    'move: captured piece
+1400 RCL 05                    'side to move (+1 White, -1 Black)
+1401 ×
+1402 X>0?
+1403 GTO A                     '-> castling move
+1404 RCL 24                    'move: moving piece
+1405 STO 00                    'temp / PST piece
+1406 RCL 22                    'move: from square
+1407 STO 01                    'temp / PST square
+1408 XEQ c                     '-> piece-square value of R00 on R01
+1409 STO- 06                   'score, White's view
+1410 RCL 25                    'move: captured piece
+1411 X=0?
+1412 GTO 92                    '-> capture handled
+1413 STO 00                    'temp / PST piece
+1414 RCL 23                    'move: to square
+1415 STO 01                    'temp / PST square
+1416 XEQ c                     '-> piece-square value of R00 on R01
+1417 STO- 06                   'score, White's view
+1418 RCL 25                    'move: captured piece
+1419 XEQ D                     '-> piece value -> piece-list register
+1420 STO 13                    'temp / sprite code / capture key
+1421 0
+1422 STO IND 13
+1423 LBL 92                    'capture handled
+1424 RCL 24                    'move: moving piece
+1425 ABS
+1426 IP
+1427 1
+1428 X≠Y?
+1429 GTO 96                    '-> not a pawn: king?
+1430 RCL 23                    'move: to square
+1431 RCL 26                    'undo: old en-passant square
 1432 X≠Y?
-1433 GTO 97                    '-> normal piece
-1434 19
-1435 RCL 05                    'side to move (+1 White, -1 Black)
-1436 -
-1437 2
-1438 ÷
-1439 STO 13                    'temp / sprite code / capture key
-1440 RCL 23                    'move: to square
-1441 STO IND 13
-1442 LBL 97                    'normal piece
-1443 RCL 24                    'move: moving piece
-1444 LBL 98                    'put piece on target square
-1445 STO IND 23
-1446 STO 00                    'temp / PST piece
-1447 RCL 23                    'move: to square
-1448 STO 01                    'temp / PST square
-1449 XEQ c                     '-> piece-square value of R00 on R01
-1450 STO+ 06                   'score, White's view
+1433 GTO 93                    '-> not en passant
+1434 RCL 05                    'side to move (+1 White, -1 Black)
+1435 10
+1436 ×
+1437 RCL 23                    'move: to square
+1438 X<>Y
+1439 -
+1440 STO 39                    'temp square
+1441 RCL IND 39
+1442 STO 25                    'move: captured piece
+1443 STO 00                    'temp / PST piece
+1444 RCL 39                    'temp square
+1445 STO 01                    'temp / PST square
+1446 XEQ c                     '-> piece-square value of R00 on R01
+1447 STO- 06                   'score, White's view
+1448 RCL 25                    'move: captured piece
+1449 XEQ D                     '-> piece value -> piece-list register
+1450 STO 13                    'temp / sprite code / capture key
 1451 0
-1452 STO IND 22
-1453 RCL 24                    'move: moving piece
-1454 XEQ D                     '-> piece value -> piece-list register
-1455 STO 13                    'temp / sprite code / capture key
-1456 RCL 23                    'move: to square
-1457 STO IND 13
-1458 RCL 08                    'castling rights (1 WK, 2 WQ, 4 BK, 8 BQ)
-1459 X=0?
-1460 GTO 99                    '-> switch side to move
-1461 RCL 22                    'move: from square
-1462 XEQ E                     '-> castling rights for square X
-1463 RCL 23                    'move: to square
-1464 XEQ E                     '-> castling rights for square X
-1465 LBL 99                    'switch side to move
-1466 RCL 05                    'side to move (+1 White, -1 Black)
-1467 +/-
-1468 STO 05                    'side to move (+1 White, -1 Black)
-1469 RTN
-1470 LBL A                     'castling move
-1471 2
-1472 STO 29                    'move type (1 e.p., 2 castle)
-1473 RCL 24                    'move: moving piece
-1474 STO 00                    'temp / PST piece
-1475 RCL 22                    'move: from square
-1476 STO 01                    'temp / PST square
-1477 XEQ c                     '-> piece-square value of R00 on R01
-1478 STO- 06                   'score, White's view
-1479 XEQ B                     '-> castling target squares
-1480 0
-1481 STO IND 22
-1482 STO IND 23
-1483 RCL 24                    'move: moving piece
-1484 STO IND 39
-1485 RCL 25                    'move: captured piece
-1486 STO IND 68
-1487 RCL 24                    'move: moving piece
-1488 XEQ D                     '-> piece value -> piece-list register
-1489 STO 13                    'temp / sprite code / capture key
-1490 RCL 39                    'temp square
-1491 STO IND 13
-1492 RCL 25                    'move: captured piece
-1493 XEQ D                     '-> piece value -> piece-list register
-1494 STO 13                    'temp / sprite code / capture key
-1495 RCL 68                    'pawn step (+10/-10)
-1496 STO IND 13
-1497 19
-1498 RCL 05                    'side to move (+1 White, -1 Black)
-1499 -
-1500 2
-1501 ÷
-1502 STO 13                    'temp / sprite code / capture key
-1503 RCL 39                    'temp square
-1504 STO IND 13
-1505 RCL 24                    'move: moving piece
-1506 STO 00                    'temp / PST piece
-1507 RCL 39                    'temp square
-1508 STO 01                    'temp / PST square
-1509 XEQ c                     '-> piece-square value of R00 on R01
-1510 STO+ 06                   'score, White's view
-1511 RCL 05                    'side to move (+1 White, -1 Black)
-1512 4.5
-1513 ×
-1514 7.5
-1515 X<>Y
-1516 -
-1517 15
-1518 X<>Y
-1519 -
-1520 RCL 08                    'castling rights (1 WK, 2 WQ, 4 BK, 8 BQ)
-1521 AND
-1522 STO 08                    'castling rights (1 WK, 2 WQ, 4 BK, 8 BQ)
-1523 GTO 99                    '-> switch side to move
-1524 LBL B                     'castling target squares
-1525 RCL 22                    'move: from square
-1526 10
-1527 ÷
-1528 IP
-1529 10
-1530 ×
-1531 STO 39                    'temp square
-1532 STO 68                    'pawn step (+10/-10)
-1533 RCL 23                    'move: to square
-1534 RCL 22                    'move: from square
-1535 X<Y?
-1536 GTO C                     '-> king side
-1537 3
-1538 STO+ 39                   'temp square
-1539 4
-1540 STO+ 68                   'pawn step (+10/-10)
-1541 RTN
-1542 LBL C                     'king side
-1543 7
-1544 STO+ 39                   'temp square
-1545 6
-1546 STO+ 68                   'pawn step (+10/-10)
-1547 RTN
-1548 LBL D                     'piece value -> piece-list register
-1549 ABS
-1550 FP
-1551 100
-1552 ×
-1553 1000
-1554 +
-1555 RTN
-1556 LBL E                     'castling rights for square X
-1557 STO 04                    'temp
-1558 130
-1559 X>Y?
-1560 GTO F                     '-> rank 1 or 8: start squares?
-1561 RCL 04                    'temp
-1562 190
-1563 X>Y?
-1564 RTN
-1565 LBL F                     'rank 1 or 8: start squares?
-1566 0
-1567 STO 03                    'temp / pointer
-1568 RCL 37                    'king start square (White)
-1569 3
-1570 XEQ G                     '-> add rights bits if square matches
-1571 RCL 58                    'king-side rook start (White)
-1572 1
-1573 XEQ G                     '-> add rights bits if square matches
-1574 RCL 36                    'queen-side rook start (White)
-1575 2
-1576 XEQ G                     '-> add rights bits if square matches
-1577 RCL 37                    'king start square (White)
-1578 70
-1579 +
-1580 12
-1581 XEQ G                     '-> add rights bits if square matches
-1582 RCL 58                    'king-side rook start (White)
-1583 70
-1584 +
-1585 4
-1586 XEQ G                     '-> add rights bits if square matches
-1587 RCL 36                    'queen-side rook start (White)
-1588 70
-1589 +
-1590 8
-1591 XEQ G                     '-> add rights bits if square matches
-1592 15
-1593 RCL 03                    'temp / pointer
-1594 -
-1595 RCL 08                    'castling rights (1 WK, 2 WQ, 4 BK, 8 BQ)
-1596 AND
-1597 STO 08                    'castling rights (1 WK, 2 WQ, 4 BK, 8 BQ)
-1598 RTN
-1599 LBL G                     'add rights bits if square matches
-1600 X<>Y
-1601 RCL 04                    'temp
-1602 X≠Y?
-1603 RTN
-1604 R↓
-1605 R↓
-1606 STO+ 03                   'temp / pointer
-1607 RTN
-1608 LBL H                     'undo last move
-1609 RCL 05                    'side to move (+1 White, -1 Black)
-1610 +/-
-1611 STO 05                    'side to move (+1 White, -1 Black)
-1612 RCL 29                    'move type (1 e.p., 2 castle)
-1613 2
-1614 X=Y?
-1615 GTO b                     '-> undo castling
-1616 RCL 24                    'move: moving piece
-1617 STO IND 22
-1618 XEQ D                     '-> piece value -> piece-list register
-1619 STO 13                    'temp / sprite code / capture key
-1620 RCL 22                    'move: from square
-1621 STO IND 13
-1622 RCL 29                    'move type (1 e.p., 2 castle)
-1623 1
-1624 X=Y?
-1625 GTO a                     '-> undo en passant
-1626 RCL 25                    'move: captured piece
-1627 STO IND 23
-1628 X=0?
-1629 GTO I                     '-> restore king square
-1630 XEQ D                     '-> piece value -> piece-list register
-1631 STO 13                    'temp / sprite code / capture key
-1632 RCL 23                    'move: to square
-1633 STO IND 13
-1634 LBL I                     'restore king square
-1635 RCL 24                    'move: moving piece
-1636 ABS
-1637 IP
-1638 6
-1639 X≠Y?
-1640 GTO J                     '-> restore score, e.p., rights
-1641 19
-1642 RCL 05                    'side to move (+1 White, -1 Black)
-1643 -
-1644 2
-1645 ÷
-1646 STO 13                    'temp / sprite code / capture key
-1647 RCL 22                    'move: from square
-1648 STO IND 13
-1649 LBL J                     'restore score, e.p., rights
-1650 RCL 28                    'undo: old score
-1651 STO 06                    'score, White's view
-1652 RCL 26                    'undo: old en-passant square
-1653 STO 07                    'en-passant square
-1654 RCL 27                    'undo: old castling rights
+1452 STO IND 13
+1453 STO IND 39
+1454 1
+1455 STO 29                    'move type (1 e.p., 2 castle)
+1456 LBL 93                    'not en passant
+1457 RCL 23                    'move: to square
+1458 RCL 22                    'move: from square
+1459 -
+1460 ABS
+1461 20
+1462 X≠Y?
+1463 GTO 94                    '-> not a double push
+1464 RCL 23                    'move: to square
+1465 RCL 22                    'move: from square
+1466 +
+1467 2
+1468 ÷
+1469 STO 07                    'en-passant square
+1470 LBL 94                    'not a double push
+1471 RCL 23                    'move: to square
+1472 190
+1473 X<Y?
+1474 GTO 95                    '-> promotion to queen
+1475 RCL 23                    'move: to square
+1476 130
+1477 X>Y?
+1478 GTO 95                    '-> promotion to queen
+1479 GTO 97                    '-> normal piece
+1480 LBL 95                    'promotion to queen
+1481 RCL 05                    'side to move (+1 White, -1 Black)
+1482 4
+1483 ×
+1484 RCL 24                    'move: moving piece
+1485 +
+1486 GTO 98                    '-> put piece on target square
+1487 LBL 96                    'not a pawn: king?
+1488 R↓
+1489 6
+1490 X≠Y?
+1491 GTO 97                    '-> normal piece
+1492 19
+1493 RCL 05                    'side to move (+1 White, -1 Black)
+1494 -
+1495 2
+1496 ÷
+1497 STO 13                    'temp / sprite code / capture key
+1498 RCL 23                    'move: to square
+1499 STO IND 13
+1500 LBL 97                    'normal piece
+1501 RCL 24                    'move: moving piece
+1502 LBL 98                    'put piece on target square
+1503 STO IND 23
+1504 STO 00                    'temp / PST piece
+1505 RCL 23                    'move: to square
+1506 STO 01                    'temp / PST square
+1507 XEQ c                     '-> piece-square value of R00 on R01
+1508 STO+ 06                   'score, White's view
+1509 0
+1510 STO IND 22
+1511 RCL 24                    'move: moving piece
+1512 XEQ D                     '-> piece value -> piece-list register
+1513 STO 13                    'temp / sprite code / capture key
+1514 RCL 23                    'move: to square
+1515 STO IND 13
+1516 RCL 08                    'castling rights (1 WK, 2 WQ, 4 BK, 8 BQ)
+1517 X=0?
+1518 GTO 99                    '-> switch side to move
+1519 RCL 22                    'move: from square
+1520 XEQ E                     '-> castling rights for square X
+1521 RCL 23                    'move: to square
+1522 XEQ E                     '-> castling rights for square X
+1523 LBL 99                    'switch side to move
+1524 RCL 05                    'side to move (+1 White, -1 Black)
+1525 +/-
+1526 STO 05                    'side to move (+1 White, -1 Black)
+1527 RTN
+1528 LBL A                     'castling move
+1529 2
+1530 STO 29                    'move type (1 e.p., 2 castle)
+1531 RCL 24                    'move: moving piece
+1532 STO 00                    'temp / PST piece
+1533 RCL 22                    'move: from square
+1534 STO 01                    'temp / PST square
+1535 XEQ c                     '-> piece-square value of R00 on R01
+1536 STO- 06                   'score, White's view
+1537 XEQ B                     '-> castling target squares
+1538 0
+1539 STO IND 22
+1540 STO IND 23
+1541 RCL 24                    'move: moving piece
+1542 STO IND 39
+1543 RCL 25                    'move: captured piece
+1544 STO IND 68
+1545 RCL 24                    'move: moving piece
+1546 XEQ D                     '-> piece value -> piece-list register
+1547 STO 13                    'temp / sprite code / capture key
+1548 RCL 39                    'temp square
+1549 STO IND 13
+1550 RCL 25                    'move: captured piece
+1551 XEQ D                     '-> piece value -> piece-list register
+1552 STO 13                    'temp / sprite code / capture key
+1553 RCL 68                    'pawn step (+10/-10)
+1554 STO IND 13
+1555 19
+1556 RCL 05                    'side to move (+1 White, -1 Black)
+1557 -
+1558 2
+1559 ÷
+1560 STO 13                    'temp / sprite code / capture key
+1561 RCL 39                    'temp square
+1562 STO IND 13
+1563 RCL 24                    'move: moving piece
+1564 STO 00                    'temp / PST piece
+1565 RCL 39                    'temp square
+1566 STO 01                    'temp / PST square
+1567 XEQ c                     '-> piece-square value of R00 on R01
+1568 STO+ 06                   'score, White's view
+1569 RCL 05                    'side to move (+1 White, -1 Black)
+1570 4.5
+1571 ×
+1572 7.5
+1573 X<>Y
+1574 -
+1575 15
+1576 X<>Y
+1577 -
+1578 RCL 08                    'castling rights (1 WK, 2 WQ, 4 BK, 8 BQ)
+1579 AND
+1580 STO 08                    'castling rights (1 WK, 2 WQ, 4 BK, 8 BQ)
+1581 GTO 99                    '-> switch side to move
+1582 LBL B                     'castling target squares
+1583 RCL 22                    'move: from square
+1584 10
+1585 ÷
+1586 IP
+1587 10
+1588 ×
+1589 STO 39                    'temp square
+1590 STO 68                    'pawn step (+10/-10)
+1591 RCL 23                    'move: to square
+1592 RCL 22                    'move: from square
+1593 X<Y?
+1594 GTO C                     '-> king side
+1595 3
+1596 STO+ 39                   'temp square
+1597 4
+1598 STO+ 68                   'pawn step (+10/-10)
+1599 RTN
+1600 LBL C                     'king side
+1601 7
+1602 STO+ 39                   'temp square
+1603 6
+1604 STO+ 68                   'pawn step (+10/-10)
+1605 RTN
+1606 LBL D                     'piece value -> piece-list register
+1607 ABS
+1608 FP
+1609 100
+1610 ×
+1611 800
+1612 +
+1613 RTN
+1614 LBL E                     'castling rights for square X
+1615 STO 04                    'temp
+1616 130
+1617 X>Y?
+1618 GTO F                     '-> rank 1 or 8: start squares?
+1619 RCL 04                    'temp
+1620 190
+1621 X>Y?
+1622 RTN
+1623 LBL F                     'rank 1 or 8: start squares?
+1624 0
+1625 STO 03                    'temp / pointer
+1626 RCL 37                    'king start square (White)
+1627 3
+1628 XEQ G                     '-> add rights bits if square matches
+1629 RCL 58                    'king-side rook start (White)
+1630 1
+1631 XEQ G                     '-> add rights bits if square matches
+1632 RCL 36                    'queen-side rook start (White)
+1633 2
+1634 XEQ G                     '-> add rights bits if square matches
+1635 RCL 37                    'king start square (White)
+1636 70
+1637 +
+1638 12
+1639 XEQ G                     '-> add rights bits if square matches
+1640 RCL 58                    'king-side rook start (White)
+1641 70
+1642 +
+1643 4
+1644 XEQ G                     '-> add rights bits if square matches
+1645 RCL 36                    'queen-side rook start (White)
+1646 70
+1647 +
+1648 8
+1649 XEQ G                     '-> add rights bits if square matches
+1650 15
+1651 RCL 03                    'temp / pointer
+1652 -
+1653 RCL 08                    'castling rights (1 WK, 2 WQ, 4 BK, 8 BQ)
+1654 AND
 1655 STO 08                    'castling rights (1 WK, 2 WQ, 4 BK, 8 BQ)
 1656 RTN
-1657 LBL a                     'undo en passant
-1658 0
-1659 STO IND 23
-1660 RCL 05                    'side to move (+1 White, -1 Black)
-1661 10
-1662 ×
-1663 RCL 23                    'move: to square
-1664 X<>Y
-1665 -
-1666 STO 39                    'temp square
-1667 RCL 25                    'move: captured piece
-1668 STO IND 39
-1669 XEQ D                     '-> piece value -> piece-list register
-1670 STO 13                    'temp / sprite code / capture key
-1671 RCL 39                    'temp square
-1672 STO IND 13
-1673 GTO J                     '-> restore score, e.p., rights
-1674 LBL b                     'undo castling
-1675 XEQ B                     '-> castling target squares
-1676 0
-1677 STO IND 39
-1678 STO IND 68
-1679 RCL 24                    'move: moving piece
-1680 STO IND 22
-1681 RCL 25                    'move: captured piece
-1682 STO IND 23
-1683 RCL 24                    'move: moving piece
-1684 XEQ D                     '-> piece value -> piece-list register
-1685 STO 13                    'temp / sprite code / capture key
-1686 RCL 22                    'move: from square
-1687 STO IND 13
-1688 RCL 25                    'move: captured piece
-1689 XEQ D                     '-> piece value -> piece-list register
-1690 STO 13                    'temp / sprite code / capture key
-1691 RCL 23                    'move: to square
-1692 STO IND 13
-1693 GTO I                     '-> restore king square
-1694 LBL c                     'piece-square value of R00 on R01
-1695 RCL 01                    'temp / PST square
-1696 800
-1697 +
-1698 RCL IND ST X
-1699 STO 02                    'temp
-1700 RCL 00                    'temp / PST piece
-1701 ABS
-1702 IP
-1703 STO 03                    'temp / pointer
-1704 1
-1705 X=Y?
-1706 GTO d                     '-> pawn value
-1707 RCL 03                    'temp / pointer
-1708 75
-1709 +
-1710 STO 04                    'temp
-1711 RCL IND 04
-1712 RCL 02                    'temp
-1713 ×
-1714 STO 02                    'temp
-1715 RCL 03                    'temp / pointer
-1716 69
-1717 +
-1718 STO 04                    'temp
-1719 RCL IND 04
-1720 RCL 02                    'temp
-1721 +
-1722 GTO e                     '-> apply colour sign
-1723 LBL d                     'pawn value
-1724 RCL 01                    'temp / PST square
-1725 10
-1726 ÷
-1727 IP
-1728 15.5
-1729 -
-1730 RCL 00                    'temp / PST piece
-1731 SIGN
-1732 ×
-1733 2.5
-1734 +
-1735 STO 04                    'temp
-1736 RCL 02                    'temp
-1737 ×
-1738 RCL 04                    'temp
-1739 X↑2
-1740 2
-1741 ×
-1742 +
-1743 100
-1744 +
-1745 LBL e                     'apply colour sign
-1746 RCL 00                    'temp / PST piece
-1747 SIGN
-1748 ×
-1749 RTN
-1750 LBL 00                    'recompute score from scratch
-1751 0
-1752 STO 06                    'score, White's view
-1753 1001
-1754 STO 12                    'pointer
-1755 LBL 01                    'next piece
-1756 RCL IND 12
-1757 X=0?
-1758 GTO 02                    '-> piece captured: skip
-1759 STO 01                    'temp / PST square
-1760 RCL IND ST X
-1761 STO 00                    'temp / PST piece
-1762 XEQ c                     '-> piece-square value of R00 on R01
-1763 STO+ 06                   'score, White's view
-1764 LBL 02                    'piece captured: skip
-1765 1
-1766 STO+ 12                   'pointer
-1767 RCL 12                    'pointer
-1768 1033
-1769 X≠Y?
-1770 GTO 01                    '-> next piece
-1771 RTN
-1772 END
+1657 LBL G                     'add rights bits if square matches
+1658 X<>Y
+1659 RCL 04                    'temp
+1660 X≠Y?
+1661 RTN
+1662 R↓
+1663 R↓
+1664 STO+ 03                   'temp / pointer
+1665 RTN
+1666 LBL H                     'undo last move
+1667 RCL 05                    'side to move (+1 White, -1 Black)
+1668 +/-
+1669 STO 05                    'side to move (+1 White, -1 Black)
+1670 RCL 29                    'move type (1 e.p., 2 castle)
+1671 2
+1672 X=Y?
+1673 GTO b                     '-> undo castling
+1674 RCL 24                    'move: moving piece
+1675 STO IND 22
+1676 XEQ D                     '-> piece value -> piece-list register
+1677 STO 13                    'temp / sprite code / capture key
+1678 RCL 22                    'move: from square
+1679 STO IND 13
+1680 RCL 29                    'move type (1 e.p., 2 castle)
+1681 1
+1682 X=Y?
+1683 GTO a                     '-> undo en passant
+1684 RCL 25                    'move: captured piece
+1685 STO IND 23
+1686 X=0?
+1687 GTO I                     '-> restore king square
+1688 XEQ D                     '-> piece value -> piece-list register
+1689 STO 13                    'temp / sprite code / capture key
+1690 RCL 23                    'move: to square
+1691 STO IND 13
+1692 LBL I                     'restore king square
+1693 RCL 24                    'move: moving piece
+1694 ABS
+1695 IP
+1696 6
+1697 X≠Y?
+1698 GTO J                     '-> restore score, e.p., rights
+1699 19
+1700 RCL 05                    'side to move (+1 White, -1 Black)
+1701 -
+1702 2
+1703 ÷
+1704 STO 13                    'temp / sprite code / capture key
+1705 RCL 22                    'move: from square
+1706 STO IND 13
+1707 LBL J                     'restore score, e.p., rights
+1708 RCL 28                    'undo: old score
+1709 STO 06                    'score, White's view
+1710 RCL 26                    'undo: old en-passant square
+1711 STO 07                    'en-passant square
+1712 RCL 27                    'undo: old castling rights
+1713 STO 08                    'castling rights (1 WK, 2 WQ, 4 BK, 8 BQ)
+1714 RTN
+1715 LBL a                     'undo en passant
+1716 0
+1717 STO IND 23
+1718 RCL 05                    'side to move (+1 White, -1 Black)
+1719 10
+1720 ×
+1721 RCL 23                    'move: to square
+1722 X<>Y
+1723 -
+1724 STO 39                    'temp square
+1725 RCL 25                    'move: captured piece
+1726 STO IND 39
+1727 XEQ D                     '-> piece value -> piece-list register
+1728 STO 13                    'temp / sprite code / capture key
+1729 RCL 39                    'temp square
+1730 STO IND 13
+1731 GTO J                     '-> restore score, e.p., rights
+1732 LBL b                     'undo castling
+1733 XEQ B                     '-> castling target squares
+1734 0
+1735 STO IND 39
+1736 STO IND 68
+1737 RCL 24                    'move: moving piece
+1738 STO IND 22
+1739 RCL 25                    'move: captured piece
+1740 STO IND 23
+1741 RCL 24                    'move: moving piece
+1742 XEQ D                     '-> piece value -> piece-list register
+1743 STO 13                    'temp / sprite code / capture key
+1744 RCL 22                    'move: from square
+1745 STO IND 13
+1746 RCL 25                    'move: captured piece
+1747 XEQ D                     '-> piece value -> piece-list register
+1748 STO 13                    'temp / sprite code / capture key
+1749 RCL 23                    'move: to square
+1750 STO IND 13
+1751 GTO I                     '-> restore king square
+1752 LBL c                     'piece-square value of R00 on R01
+1753 RCL 01                    'temp / PST square
+1754 600
+1755 +
+1756 RCL IND ST X
+1757 STO 02                    'temp
+1758 RCL 00                    'temp / PST piece
+1759 ABS
+1760 IP
+1761 STO 03                    'temp / pointer
+1762 1
+1763 X=Y?
+1764 GTO d                     '-> pawn value
+1765 RCL 03                    'temp / pointer
+1766 75
+1767 +
+1768 STO 04                    'temp
+1769 RCL IND 04
+1770 RCL 02                    'temp
+1771 ×
+1772 STO 02                    'temp
+1773 RCL 03                    'temp / pointer
+1774 69
+1775 +
+1776 STO 04                    'temp
+1777 RCL IND 04
+1778 RCL 02                    'temp
+1779 +
+1780 GTO e                     '-> apply colour sign
+1781 LBL d                     'pawn value
+1782 RCL 01                    'temp / PST square
+1783 10
+1784 ÷
+1785 IP
+1786 15.5
+1787 -
+1788 RCL 00                    'temp / PST piece
+1789 SIGN
+1790 ×
+1791 2.5
+1792 +
+1793 STO 04                    'temp
+1794 RCL 02                    'temp
+1795 ×
+1796 RCL 04                    'temp
+1797 X↑2
+1798 2
+1799 ×
+1800 +
+1801 100
+1802 +
+1803 LBL e                     'apply colour sign
+1804 RCL 00                    'temp / PST piece
+1805 SIGN
+1806 ×
+1807 RTN
+1808 LBL 00                    'recompute score from scratch
+1809 0
+1810 STO 06                    'score, White's view
+1811 801
+1812 STO 12                    'pointer
+1813 LBL 01                    'next piece
+1814 RCL IND 12
+1815 X=0?
+1816 GTO 02                    '-> piece captured: skip
+1817 STO 01                    'temp / PST square
+1818 RCL IND ST X
+1819 STO 00                    'temp / PST piece
+1820 XEQ c                     '-> piece-square value of R00 on R01
+1821 STO+ 06                   'score, White's view
+1822 LBL 02                    'piece captured: skip
+1823 1
+1824 STO+ 12                   'pointer
+1825 RCL 12                    'pointer
+1826 833
+1827 X≠Y?
+1828 GTO 01                    '-> next piece
+1829 RTN
+1830 END
 
-0000 { 10391-Byte Prgm }
+0000 { 10385-Byte Prgm }
 0001 LBL "CHCON"               'graphical UI: continue game
 0002 FS?C 07                   'flag: first run: build tables
 0003 XEQ 67                    '-> build glyph tables, reset clocks
@@ -2233,7 +2292,7 @@
 0450 STO 85                    'draw loop: file
 0451 CLA
 0452 RCL 85                    'draw loop: file
-0453 1040
+0453 840
 0454 +
 0455 STO 39                    'temp square
 0456 ARCL IND 39
@@ -2246,7 +2305,7 @@
 0463 AGRAPH                    'draw ALPHA as pixels at row Y, col X
 0464 CLA
 0465 RCL 85                    'draw loop: file
-0466 1032
+0466 832
 0467 +
 0468 STO 39                    'temp square
 0469 ARCL IND 39
@@ -2318,7 +2377,7 @@
 0535 RCL 33                    'level (search depth)
 0536 4
 0537 ×
-0538 1077
+0538 877
 0539 +
 0540 XEQ 58
 0541 RCL 53                    'UI status message number
@@ -2763,7 +2822,7 @@
 0980 MOD
 0981 4
 0982 ×
-0983 1045
+0983 845
 0984 +
 0985 XEQ 58
 0986 RCL 04                    'temp
@@ -2772,7 +2831,7 @@
 0989 IP
 0990 4
 0991 ×
-0992 1033
+0992 833
 0993 +
 0994 LBL 58
 0995 STO 03                    'temp / pointer
@@ -3135,7 +3194,7 @@
 1352 AGRAPH                    'draw ALPHA as pixels at row Y, col X
 1353 RTN
 1354 LBL 67                    'build glyph tables, reset clocks
-1355 1033
+1355 833
 1356 STO 03                    'temp / pointer
 1357 "[x00][x18]$<[x00]"
 1358 ASTO IND 03

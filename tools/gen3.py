@@ -102,7 +102,7 @@ def localize(prog_lines, tag):
 engine = [
     'LBL "CHESS"',
     "FS?C 06", "GTO @SVC",
-    "SIZE 1113",
+    "SIZE 913",
     "XEQ @ChCINIT",
     "XEQ @ChSETUP",
     "0", "STO 49", "STO 54",
@@ -123,8 +123,8 @@ engine += ["END"]
 # ------------------------------------------------------------ UI program
 # Board: 30-pixel squares filling the 240-pixel height (x 1..240). Panel from x = 244.
 # UI registers: R32 your colour (+1/-1), R49 selection stage, R50 selected square,
-# R53 status, R54 last move, R83 cursor. Tiny coordinate glyphs R1033-R1048, large
-# panel glyphs R1049-R1112 (4 registers each). Flag 04 = game over, flag 08 = castling retry.
+# R53 status, R54 last move, R83 cursor. Tiny coordinate glyphs R833-R848, large
+# panel glyphs R849-R912 (4 registers each). Flag 04 = game over, flag 08 = castling retry.
 PX = 244
 Y = [3 + 21 * i for i in range(11)]
 MSGS = {1: "Your move", 2: "Thinking...", 3: "Illegal move", 4: "Check!",
@@ -316,9 +316,9 @@ ui = [
     "1", "STO 84",                      # coordinates inside the edge squares
     "LBL @CRD",
     "RCL 84", "4.5", "-", "RCL 32", "×", "4.5", "+", "STO 85",       # label shown at place R84
-    "CLA", "RCL 85", "1040", "+", "STO 39", "ARCL IND 39",
+    "CLA", "RCL 85", "840", "+", "STO 39", "ARCL IND 39",
     "241", "RCL 84", "30", "×", "-", "1", "AGRAPH",
-    "CLA", "RCL 85", "1032", "+", "STO 39", "ARCL IND 39",
+    "CLA", "RCL 85", "832", "+", "STO 39", "ARCL IND 39",
     "234", "RCL 84", "30", "×", "4", "-", "AGRAPH",
     "1", "STO+ 84", "RCL 84", "9", "X≠Y?", "GTO @CRD",
     # panel (double-size text)
@@ -327,7 +327,7 @@ ui = [
     "RCL 32", "X<0?", "XEQ @BL",
     *big_at("Level", Y[1], PX),
     str(Y[1]), "STO 51", str(PX + 72), "STO 52",
-    "RCL 33", "4", "×", "1077", "+", "XEQ @BIG1",
+    "RCL 33", "4", "×", "877", "+", "XEQ @BIG1",
 ]
 for k in MSGS:
     ui += ["RCL 53", str(k), "X=Y?", f"XEQ @MSG{k}"]
@@ -357,8 +357,8 @@ ui += [
     # square name X (e.g. e4) in large letters at R51/R52
     "LBL @SQB",
     "STO 04",
-    "10", "MOD", "4", "×", "1045", "+", "XEQ @BIG1",
-    "RCL 04", "10", "÷", "IP", "4", "×", "1033", "+",
+    "10", "MOD", "4", "×", "845", "+", "XEQ @BIG1",
+    "RCL 04", "10", "÷", "IP", "4", "×", "833", "+",
     # one large character whose 4 registers start at X; R52 moves on 12 pixels
     "LBL @BIG1",
     "STO 03",
@@ -373,10 +373,10 @@ ui += [
 for k, m in MSGS.items():
     ui += [f"LBL @MSG{k}"] + big_at(m, Y[2], PX) + ["RTN"]
 # one-time tables: tiny coordinate glyphs and tall panel glyphs
-ui += ["LBL @UINIT", "1033", "STO 03"]       # tiny coordinate glyphs: a-h 1033.., 1-8 1041..
+ui += ["LBL @UINIT", "833", "STO 03"]        # tiny coordinate glyphs: a-h 833.., 1-8 841..
 for c in "abcdefgh12345678":
     ui += lit(tiny_glyph(c)) + ["ASTO IND 03", "1", "STO+ 03"]
-for c in "abcdefgh12345678":           # large glyphs, 4 registers each: a-h 1049.., 1-8 1081..
+for c in "abcdefgh12345678":           # large glyphs, 4 registers each: a-h 849.., 1-8 881..
     t, b = big_glyph(c)
     for part in (t[:6], t[6:], b[:6], b[6:]):
         ui += lit(part) + ["ASTO IND 03", "1", "STO+ 03"]

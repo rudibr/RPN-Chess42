@@ -198,9 +198,10 @@ HEADER = [
     "' RPN Chess42 for the SwissMicros DM42 - commented listing",
     "' Two programs: CHESS (engine, new game) and CHCON (graphical UI).",
     "' Board: R100-R219 (10x12 mailbox, a1 = R121, h8 = R198); piece = side*(type + k/100)",
-    "'   type P1 N2 B3 R4 Q5 K6, k = piece-list slot (R1001-R1032), off-board = 0.5",
-    "' Node records R220-R338, move lists R360-R919, centre table R921-R998,",
-    "' coordinate glyphs R1033-R1048, panel glyphs R1049-R1112 (4 registers each).",
+    "'   type P1 N2 B3 R4 Q5 K6, k = piece-list slot (R801-R832), off-board = 0.5",
+    "' Node records R220-R338, move-list start/end per ply R340-R356,",
+    "' move lists R360-R719 (80 for plies 0-2, 30 for plies 3-6), centre table R721-R798,",
+    "' coordinate glyphs R833-R848, panel glyphs R849-R912 (4 registers each).",
     "' Strings with picture data use [xHH] for byte HH. Load CHESS.raw rather than this text.",
     "",
 ]

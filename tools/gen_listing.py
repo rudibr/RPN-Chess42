@@ -16,11 +16,11 @@ Register map
   R100-R219  10x12 mailbox board (square = 100 + index, a1 = 121, h8 = 198)
              piece = side*(type + k/100), type P1 N2 B3 R4 Q5 K6, k = piece-list slot,
              off-board = 0.5
-  R220-R338  saved node records (17 per ply, plies 0-6)
-  R360-R919  move lists (80 per ply, plies 0-6)
-  R921-R998  centre table (sq+800)
-  R1001-R1032 piece list (square of piece k)
-  R1033-R1112 glyphs for the display (see gen3.py)
+  R220-R338  saved node records (17 per ply, plies 0-6); R340-R356 move-list start/end per ply
+  R360-R719  move lists (80 for plies 0-2, 30 for plies 3-6)
+  R721-R798  centre table (sq+600)
+  R801-R832  piece list (square of piece k)
+  R833-R912  glyphs for the display (see gen3.py)
 """
 
 import re
@@ -184,6 +184,21 @@ cinit = P(
     "STO 76", "STO 79", "4", "STO 77", "2", "STO 78", "1", "STO 80",
     "4", "+/-", "STO 81",
     "2", "STO 33",
+    # move lists: 80 entries for plies 0-2 (full width), 30 for plies 3-6 (captures only)
+    "340", "STO 03", "360", "STO IND 03",
+    "350", "STO 03", "440", "STO IND 03",
+    "341", "STO 03", "440", "STO IND 03",
+    "351", "STO 03", "520", "STO IND 03",
+    "342", "STO 03", "520", "STO IND 03",
+    "352", "STO 03", "600", "STO IND 03",
+    "343", "STO 03", "600", "STO IND 03",
+    "353", "STO 03", "630", "STO IND 03",
+    "344", "STO 03", "630", "STO IND 03",
+    "354", "STO 03", "660", "STO IND 03",
+    "345", "STO 03", "660", "STO IND 03",
+    "355", "STO 03", "690", "STO IND 03",
+    "346", "STO 03", "690", "STO IND 03",
+    "356", "STO 03", "720", "STO IND 03",
 )
 cinit += P(
     # centre table C = 7 - (|2f-9| + |2r-9|)/2 at R(sq+880)
@@ -194,7 +209,7 @@ cinit += P(
     "RCL 01", "2", "×", "9", "-", "ABS",
     "RCL 00", "2", "×", "9", "-", "ABS",
     "+", "2", "÷", "7", "X<>Y", "-",
-    "RCL 00", "10", "×", "RCL 01", "+", "910", "+",
+    "RCL 00", "10", "×", "RCL 01", "+", "710", "+",
     "X<>Y", "STO IND ST Y",
     "1", "STO+ 01", "RCL 01", "9", "X≠Y?", "GTO 16",
     "1", "STO+ 00", "RCL 00", "9", "X≠Y?", "GTO 15",
@@ -225,19 +240,19 @@ cinit += P(
     # white piece
     "RCL 01", "120", "+", "STO 03",
     "RCL 01", "100", "÷", "RCL 02", "+", "STO IND 03",
-    "RCL 01", "1000", "+", "STO 13", "RCL 03", "STO IND 13",
+    "RCL 01", "800", "+", "STO 13", "RCL 03", "STO IND 13",
     # white pawn
     "RCL 01", "130", "+", "STO 03",
     "RCL 01", "8", "+", "100", "÷", "1", "+", "STO IND 03",
-    "RCL 01", "1008", "+", "STO 13", "RCL 03", "STO IND 13",
+    "RCL 01", "808", "+", "STO 13", "RCL 03", "STO IND 13",
     # black piece
     "RCL 01", "190", "+", "STO 03",
     "RCL 01", "16", "+", "100", "÷", "RCL 02", "+", "+/-", "STO IND 03",
-    "RCL 01", "1016", "+", "STO 13", "RCL 03", "STO IND 13",
+    "RCL 01", "816", "+", "STO 13", "RCL 03", "STO IND 13",
     # black pawn
     "RCL 01", "180", "+", "STO 03",
     "RCL 01", "24", "+", "100", "÷", "1", "+", "+/-", "STO IND 03",
-    "RCL 01", "1024", "+", "STO 13", "RCL 03", "STO IND 13",
+    "RCL 01", "824", "+", "STO 13", "RCL 03", "STO IND 13",
     "1", "STO- 01", "RCL 01", "X≠0?", "GTO 20",
     "1", "STO 05",
     "0", "STO 06", "STO 07", "STO 31",
@@ -276,7 +291,7 @@ srch = P(
     "30000", "STO 15", "+/-", "STO 14",
     "RCL 33", "STO 17",
     "LBL 30",                     # node entry
-    "RCL 11", "80", "×", "360", "+", "STO 30",
+    "RCL 11", "340", "+", "RCL IND ST X", "STO 30",       # move list for this ply
     "RCL 17", "X>0?", "GTO 31",
     "SF 01",                      # quiescence node
     "RCL 06", "RCL 05", "×", "STO 16", "STO 35",
@@ -295,7 +310,7 @@ srch = P(
     "RCL 18", "RCL 19", "X≠Y?", "GTO 36",
     "RCL 20", "STO 18",
     "LBL 36",
-    "RCL 30", "80", "+", "RCL 18", "X=Y?", "GTO 37",
+    "RCL 11", "350", "+", "RCL IND ST X", "RCL 18", "X=Y?", "GTO 37",
     "RCL IND ST X", "STO 13",
     "RCL 17", "X>0?", "GTO 40",
     "RCL 13", "10000000", "÷", "IP", "69", "+", "STO 39",   # delta pruning
@@ -381,8 +396,8 @@ srch = P(
 gen = P(
     'LBL "ChGEN"',
     "CF 02",
-    "RCL 30", "STO 19", "80", "+", "STO 20",
-    "RCL 05", "8", "×", "9", "X<>Y", "-", "1000", "+", "STO 61",
+    "RCL 30", "STO 19", "RCL 11", "350", "+", "RCL IND ST X", "STO 20",
+    "RCL 05", "8", "×", "9", "X<>Y", "-", "800", "+", "STO 61",
     "16", "+", "STO 62",
     "LBL 40",
     "RCL 62", "RCL 61", "X=Y?", "RTN",
@@ -669,7 +684,7 @@ make = P(
     "7", "STO+ 39", "6", "STO+ 68",
     "RTN",
     "LBL 81",
-    "ABS", "FP", "100", "×", "1000", "+",
+    "ABS", "FP", "100", "×", "800", "+",
     "RTN",
     # ---- castling rights lost when a king or rook start square X is touched
     "LBL 89",
@@ -722,7 +737,7 @@ make = P(
     "GTO 68",
     # ---- piece-square value: R00 piece, R01 square -> X (signed, White's view)
     'LBL "ChPST"',
-    "RCL 01", "800", "+", "RCL IND ST X", "STO 02",
+    "RCL 01", "600", "+", "RCL IND ST X", "STO 02",
     "RCL 00", "ABS", "IP", "STO 03",
     "1", "X=Y?", "GTO 76",
     "RCL 03", "75", "+", "STO 04",
@@ -742,13 +757,13 @@ make = P(
     # ---- recompute score from scratch
     'LBL "ChRESC"',
     "0", "STO 06",
-    "1001", "STO 12",
+    "801", "STO 12",
     "LBL 78",
     "RCL IND 12", "X=0?", "GTO 79",
     "STO 01", "RCL IND ST X", "STO 00",
     'XEQ "ChPST"', "STO+ 06",
     "LBL 79",
-    "1", "STO+ 12", "RCL 12", "1033", "X≠Y?", "GTO 78",
+    "1", "STO+ 12", "RCL 12", "833", "X≠Y?", "GTO 78",
     "RTN",
     "END",
 )

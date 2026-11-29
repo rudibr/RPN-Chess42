@@ -14,8 +14,8 @@ It needs a DM42 because of the GrMod graphics mode, so it won't run on an origin
 
 ## Requirements
 
-- About 33 KB of free memory: roughly 13.8 KB of program and 1,113 registers. Use MEM (in the CATALOG menu) to check what's free.
-- Uses registers R00–R1112 (SIZE 1113, set automatically) and flags 01–08, so save anything you need there first.
+- About 30 KB of free memory: roughly 13.9 KB of program and 913 registers. Use MEM (in the CATALOG menu) to check what's free.
+- Uses registers R00–R912 (SIZE 913, set automatically) and flags 01–08, so save anything you need there first.
 
 ## Installation
 
@@ -98,6 +98,8 @@ After the full-width part, a quiescence search follows only captures and queen p
 ### Alpha-beta
 
 The search is alpha-beta minimax in negamax form. The HP-42S can't comfortably run deep recursive subroutines, so the search runs as a loop that keeps its own record of each level in registers R220–R338.
+
+Each search level has its own move list: 80 entries for the first three levels and 30 for the deeper, captures-only levels, which keeps the register count down.
 
 Captures are searched first, ordered by "most valuable victim, least valuable attacker", then quiet moves. There's no iterative deepening, transposition table or killer moves.
 

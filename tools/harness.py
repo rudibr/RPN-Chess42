@@ -22,14 +22,14 @@ def load(c, b):
     for i in range(100, 220): R[i] = D('0.5')
     for r in range(1,9):
         for f in range(1,9): R[110+10*r+f] = D(0)
-    for k in range(1001, 1033): R[k] = D(0)
+    for k in range(801, 833): R[k] = D(0)
     kw, kb = 1, 17
     for s, p in b.piece_map().items():
         if p.color: k = kw; kw += 1
         else: k = kb; kb += 1
         v = D(TYPE[p.piece_type]) + D(k)/100
         R[sq42(s)] = v if p.color else -v
-        R[1000+k] = D(sq42(s))
+        R[800+k] = D(sq42(s))
     R[5] = D(1 if b.turn else -1)
     R[7] = D(sq42(b.ep_square)) if b.ep_square is not None else D(0)
     cr = 0
@@ -61,12 +61,12 @@ def gen_list(c):
 def legal42(c):
     out = []
     for m in gen_list(c):
-        snap = list(c.regs[:1033])
+        snap = list(c.regs[:833])
         c.regs[21] = m
         svc(c,'ChMAKE'); svc(c,'ChMCHK')
         ok = not c.flags[3]
         svc(c,'ChUNMK')
-        for i in range(1033):
+        for i in range(833):
             if i in (68,38,0,1,2,3,4,13,21,22,23,24,25,26,27,28,29,39,63,64,65,66,67,69,34): continue
             if c.regs[i] != snap[i]:
                 raise AssertionError(f'unmake mismatch R{i} {snap[i]} -> {c.regs[i]} move {m2uci(m)}')
