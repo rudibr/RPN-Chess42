@@ -1,6 +1,6 @@
 # RPN Chess42
 
-A chess program for the **SwissMicros DM42**, written in HP-42S RPN. The board fills the full height of the DM42's 400×240 screen (GrMod 3), you move pieces with a cursor, and there's a clock for each side.
+A chess program for the **SwissMicros DM42**, written in HP-42S RPN. The board fills the full height of the DM42's 400×240 screen (GrMod 3), and you move pieces with a cursor. When you play Black, the board is shown from Black's side.
 
 ![Screenshot](screenshot.png)
 
@@ -8,14 +8,14 @@ A chess program for the **SwissMicros DM42**, written in HP-42S RPN. The board f
 
 ![A game in progress](demo.gif)
 
-*Recorded in the project's simulator at the DM42's native 400×240 resolution, with the program playing Black at level 2. White, the "human", opens with the Queen's Gambit (1.d4 d5 2.c4); the program accepts with 2...dxc4, and from move 3 White's moves come from Stockfish. All moves are entered with the cursor keys. Game: 1.d4 d5 2.c4 dxc4 3.Nf3 f5 4.e3 b5 5.a4 c6 6.axb5 cxb5 7.b3 Be6 8.Nc3 b4 9.Ng5 bxc3 10.Nxe6 Qd5 11.Nc7+ Kf7 12.Nxd5 cxb3 13.Qxb3 e5 14.Nf4+ Ke8 15.Bb5+ Nd7 16.Bxd7+ Kxd7 17.Qb7+ Ke8 18.Qc6+ Kf7 19.Qe6#*
+*Recorded in the project's simulator at the DM42's native 400×240 resolution, with the program playing Black at level 2. White, the "human", opens with the Queen's Gambit (1.d4 d5 2.c4); the program accepts with 2...dxc4, and from move 3 White's moves come from Stockfish. All moves are entered with the cursor keys. Game: 1.d4 d5 2.c4 dxc4 3.Nf3 f5 4.e3 b5 5.a4 c6 6.axb5 cxb5 7.b3 Be6 8.bxc4 bxc4 9.Ng5 Qd5 10.Nc3 Qd6 11.Nb5 Qb4+ 12.Bd2 Qxb5 13.Nxe6 Qd5 14.Nc7+ Kf7 15.Nxd5 e6 16.Nc7 c3 17.Bxc3 Bb4 18.Bxb4 a5 19.Qb3 a4 20.Qxe6#*
 
-It needs a DM42 because of the GrMod graphics mode and the real-time clock, so it won't run on an original HP-42S.
+It needs a DM42 because of the GrMod graphics mode, so it won't run on an original HP-42S.
 
 ## Requirements
 
-- About 33 KB of free memory: roughly 13 KB of program and 1,199 registers. Use MEM (in the CATALOG menu) to check what's free.
-- Uses registers R00–R1198 (SIZE 1199, set automatically) and flags 01–08, so save anything you need there first.
+- About 35 KB of free memory: roughly 15.6 KB of program and 1,113 registers. Use MEM (in the CATALOG menu) to check what's free.
+- Uses registers R00–R1112 (SIZE 1113, set automatically) and flags 01–08, so save anything you need there first.
 
 ## Installation
 
@@ -32,25 +32,25 @@ If you had an earlier version loaded, delete it first with CLP, so there is only
 
 ## Screen
 
-The board fills the left of the screen, with coordinates printed in small figures inside the edge squares. The panel on the right shows:
+The board fills the left of the screen, with coordinates printed in small figures inside the edge squares. When you play Black the board is turned round, with White at the top. The panel on the right uses large text:
 
 | Line | Shows |
 |---|---|
-| 1 | Clocks: `W 01:15  B 00:45` (minutes:seconds used by each side) |
-| 2 | `You: White   Level 2` |
-| 3 | Status: Your move / Thinking... / Check! / Illegal move / Mate - I win / Mate - you win / Stalemate |
+| 1 | `You: White` or `You: Black` |
+| 2 | `Level 2` |
+| 3 | Status: Your move / Thinking... / Check! / Illegal move / Mate: I win / Mate: you win / Stalemate / Wrong piece |
 | 4 | `Move: e2-e4`: the piece you have selected and the cursor square |
-| 5–12 | Key help |
+| 5–11 | Key help |
 
 ## Controls
 
 | Key | Action |
 |---|---|
-| 8 / 2 | cursor up / down |
-| 4 / 6 | cursor left / right |
+| 8 / 2 | cursor up / down on the screen |
+| 4 / 6 | cursor left / right on the screen |
 | ENTER | select piece, then select destination |
 | ← | cancel selection |
-| +/- | change sides (the calculator then plays your old colour) |
+| +/- | swap sides: the calculator plays your old colour and the board turns round |
 | 0 | the calculator plays your move for you, then replies |
 | 1 | change level (1–3) |
 | EXIT | quit (XEQ "CHCON" to continue) |
@@ -63,10 +63,6 @@ The board fills the left of the screen, with coordinates printed in small figure
 - To castle, move the king two squares, or move the king onto its own rook.
 - En passant is supported.
 - Promotion is always to a queen.
-
-## Clocks
-
-The clocks count the time each side has used. They are updated whenever the screen is redrawn (after every key press and every move), not continuously, because the program waits for a key with GETKEY. Time away from the program (after EXIT) is not counted, and the clocks stop when the game is over.
 
 ## Levels
 
@@ -92,16 +88,16 @@ The level is the number of half-moves (plies) searched in full:
 |---|---|---|---|
 | 1 | 1 half-move | up to 4 more | 5 |
 | 2 | 2 half-moves | up to 4 more | 6 |
-| 3 | 3 half-moves | up to 4 more | 7 |
+| 3 | 3 half-moves | up to 3 more | 6 |
 
-After the full-width part, a quiescence search follows only captures and queen promotions for up to 4 more half-moves, so the engine doesn't think it has won a piece that will simply be taken back. At any point in that phase a side may choose not to capture and take the position as it stands. Two shortcuts keep it fast:
+After the full-width part, a quiescence search follows only captures and queen promotions for up to 4 more half-moves (3 at level 3, so no line goes deeper than 6), so the engine doesn't think it has won a piece that will simply be taken back. At any point in that phase a side may choose not to capture and take the position as it stands. Two shortcuts keep it fast:
 
 - Captures that can't possibly bring the score up to the best result already found are skipped.
 - Captures where a more valuable piece takes a less valuable one on a defended square (such as a queen taking a protected pawn) are skipped.
 
 ### Alpha-beta
 
-The search is alpha-beta minimax in negamax form. The HP-42S can't comfortably run deep recursive subroutines, so the search runs as a loop that keeps its own record of each level in registers R220–R355.
+The search is alpha-beta minimax in negamax form. The HP-42S can't comfortably run deep recursive subroutines, so the search runs as a loop that keeps its own record of each level in registers R220–R338.
 
 Captures are searched first, ordered by "most valuable victim, least valuable attacker", then quiet moves. There's no iterative deepening, transposition table or killer moves.
 
@@ -132,7 +128,8 @@ python3 build.py              # writes ../CHESS.raw and ../CHESS_listing.txt
 python3 test_gen.py 1         # compares legal moves with python-chess
 python3 test_make.py 1        # checks make/unmake keeps the position consistent
 python3 gplay2.py 1 2         # plays a game through the cursor keys at level 2
-python3 gtest4.py             # castling input, change sides, play for me, clocks
+python3 gtest4.py             # castling input, swap sides, play for me
+python3 gplay_black.py 1      # plays a game as Black on the turned board
 ```
 
 - `gen_listing.py`: engine (move generation, make/unmake, evaluation, search).

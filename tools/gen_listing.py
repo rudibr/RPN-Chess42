@@ -16,11 +16,11 @@ Register map
   R100-R219  10x12 mailbox board (square = 100 + index, a1 = 121, h8 = 198)
              piece = side*(type + k/100), type P1 N2 B3 R4 Q5 K6, k = piece-list slot,
              off-board = 0.5
-  R220-R355  saved node records (17 per ply, 8 plies)
-  R360-R999  move lists (80 per ply)
-  R1001-R1078 centre table (sq+880)
-  R1081-R1112 piece list (square of piece k)
-  R1120-R1132 piece glyphs, R1141-R1148 file letters, R1151-R1158 rank digits
+  R220-R338  saved node records (17 per ply, plies 0-6)
+  R360-R919  move lists (80 per ply, plies 0-6)
+  R921-R998  centre table (sq+800)
+  R1001-R1032 piece list (square of piece k)
+  R1033-R1112 glyphs for the display (see gen3.py)
 """
 
 import re
@@ -194,7 +194,7 @@ cinit += P(
     "RCL 01", "2", "×", "9", "-", "ABS",
     "RCL 00", "2", "×", "9", "-", "ABS",
     "+", "2", "÷", "7", "X<>Y", "-",
-    "RCL 00", "10", "×", "RCL 01", "+", "990", "+",
+    "RCL 00", "10", "×", "RCL 01", "+", "910", "+",
     "X<>Y", "STO IND ST Y",
     "1", "STO+ 01", "RCL 01", "9", "X≠Y?", "GTO 16",
     "1", "STO+ 00", "RCL 00", "9", "X≠Y?", "GTO 15",
@@ -225,19 +225,19 @@ cinit += P(
     # white piece
     "RCL 01", "120", "+", "STO 03",
     "RCL 01", "100", "÷", "RCL 02", "+", "STO IND 03",
-    "RCL 01", "1080", "+", "STO 13", "RCL 03", "STO IND 13",
+    "RCL 01", "1000", "+", "STO 13", "RCL 03", "STO IND 13",
     # white pawn
     "RCL 01", "130", "+", "STO 03",
     "RCL 01", "8", "+", "100", "÷", "1", "+", "STO IND 03",
-    "RCL 01", "1088", "+", "STO 13", "RCL 03", "STO IND 13",
+    "RCL 01", "1008", "+", "STO 13", "RCL 03", "STO IND 13",
     # black piece
     "RCL 01", "190", "+", "STO 03",
     "RCL 01", "16", "+", "100", "÷", "RCL 02", "+", "+/-", "STO IND 03",
-    "RCL 01", "1096", "+", "STO 13", "RCL 03", "STO IND 13",
+    "RCL 01", "1016", "+", "STO 13", "RCL 03", "STO IND 13",
     # black pawn
     "RCL 01", "180", "+", "STO 03",
     "RCL 01", "24", "+", "100", "÷", "1", "+", "+/-", "STO IND 03",
-    "RCL 01", "1104", "+", "STO 13", "RCL 03", "STO IND 13",
+    "RCL 01", "1024", "+", "STO 13", "RCL 03", "STO IND 13",
     "1", "STO- 01", "RCL 01", "X≠0?", "GTO 20",
     "1", "STO 05",
     "0", "STO 06", "STO 07", "STO 31",
@@ -280,7 +280,7 @@ srch = P(
     "RCL 17", "X>0?", "GTO 31",
     "SF 01",                      # quiescence node
     "RCL 06", "RCL 05", "×", "STO 16", "STO 35",
-    "RCL 11", "RCL 33", "4", "+", "X≤Y?", "GTO 32",
+    "RCL 11", "RCL 33", "4", "+", "RCL 33", "3", "÷", "IP", "-", "X≤Y?", "GTO 32",   # ply limit: level+4, at most 6
     "RCL 16", "RCL 15", "X≤Y?", "GTO 32",
     "RCL 14", "RCL 16", "X>Y?", "STO 14",
     "GTO 33",
@@ -382,7 +382,7 @@ gen = P(
     'LBL "ChGEN"',
     "CF 02",
     "RCL 30", "STO 19", "80", "+", "STO 20",
-    "RCL 05", "8", "×", "9", "X<>Y", "-", "1080", "+", "STO 61",
+    "RCL 05", "8", "×", "9", "X<>Y", "-", "1000", "+", "STO 61",
     "16", "+", "STO 62",
     "LBL 40",
     "RCL 62", "RCL 61", "X=Y?", "RTN",
@@ -669,7 +669,7 @@ make = P(
     "7", "STO+ 39", "6", "STO+ 68",
     "RTN",
     "LBL 81",
-    "ABS", "FP", "100", "×", "1080", "+",
+    "ABS", "FP", "100", "×", "1000", "+",
     "RTN",
     # ---- castling rights lost when a king or rook start square X is touched
     "LBL 89",
@@ -722,7 +722,7 @@ make = P(
     "GTO 68",
     # ---- piece-square value: R00 piece, R01 square -> X (signed, White's view)
     'LBL "ChPST"',
-    "RCL 01", "880", "+", "RCL IND ST X", "STO 02",
+    "RCL 01", "800", "+", "RCL IND ST X", "STO 02",
     "RCL 00", "ABS", "IP", "STO 03",
     "1", "X=Y?", "GTO 76",
     "RCL 03", "75", "+", "STO 04",
@@ -742,13 +742,13 @@ make = P(
     # ---- recompute score from scratch
     'LBL "ChRESC"',
     "0", "STO 06",
-    "1081", "STO 12",
+    "1001", "STO 12",
     "LBL 78",
     "RCL IND 12", "X=0?", "GTO 79",
     "STO 01", "RCL IND ST X", "STO 00",
     'XEQ "ChPST"', "STO+ 06",
     "LBL 79",
-    "1", "STO+ 12", "RCL 12", "1113", "X≠Y?", "GTO 78",
+    "1", "STO+ 12", "RCL 12", "1033", "X≠Y?", "GTO 78",
     "RTN",
     "END",
 )

@@ -102,7 +102,7 @@ def localize(prog_lines, tag):
 engine = [
     'LBL "CHESS"',
     "FS?C 06", "GTO @SVC",
-    "SIZE 1199",
+    "SIZE 1113",
     "XEQ @ChCINIT",
     "XEQ @ChSETUP",
     "0", "STO 49", "STO 54",
@@ -123,13 +123,13 @@ engine += ["END"]
 # ------------------------------------------------------------ UI program
 # Board: 30-pixel squares filling the 240-pixel height (x 1..240). Panel from x = 244.
 # UI registers: R32 your colour (+1/-1), R49 selection stage, R50 selected square,
-# R53 status, R54 last move, R83 cursor; R1196/R1197 White/Black clock (s),
-# R1198 time of last clock update. Flag 04 = game over, flag 08 = castling input retried.
+# R53 status, R54 last move, R83 cursor. Tiny coordinate glyphs R1033-R1048, large
+# panel glyphs R1049-R1112 (4 registers each). Flag 04 = game over, flag 08 = castling retry.
 PX = 244
-Y = [3 + 20 * i for i in range(12)]
+Y = [3 + 21 * i for i in range(11)]
 MSGS = {1: "Your move", 2: "Thinking...", 3: "Illegal move", 4: "Check!",
-        5: "Mate - I win", 6: "Mate - you win", 7: "Stalemate", 8: "Pick own piece"}
-HELP = ["8/2/4/6 move", "ENTER select", "<- clear", "+/- change sides",
+        5: "Mate: I win", 6: "Mate: you win", 7: "Stalemate", 8: "Wrong piece"}
+HELP = ["8/2/4/6 move", "ENTER select", "<- clear", "+/- swap side",
         "0 play for me", "1 level", "EXIT quit"]
 
 
@@ -144,7 +144,6 @@ def ptr(reg):
 
 ui = [
     'LBL "CHCON"',
-    "TIME", "→HR", "3600", "×", *ptr(1198), "R↓", "STO IND 39",   # clocks resume now
     "FS?C 07", "XEQ @UINIT",
     "GTO @AUTO",
     "LBL @REDRAW",
@@ -168,8 +167,8 @@ ui = [
     "LBL @DOWN", "10", "+/-", "GTO @MOVE",
     "LBL @LEFT", "1", "+/-", "GTO @MOVE",
     "LBL @RIGHT", "1",
-    "LBL @MOVE",
-    "RCL 83", "+", "STO 39",
+    "LBL @MOVE",                        # direction on screen: turned round when you play Black
+    "RCL 32", "×", "RCL 83", "+", "STO 39",
     "RCL IND 39", "0.5", "X=Y?", "GTO @KEY",
     "RCL 39", "STO 83",
     "GTO @REDRAW",
@@ -210,7 +209,6 @@ ui = [
     "GTO @SCAN0",
     "LBL @FOUND",
     "CF 08",
-    "XEQ @TICK",
     *svc("ChMAKE"),
     *svc("ChMCHK"),
     "FC? 03", "GTO @LEGAL",
@@ -239,7 +237,6 @@ ui = [
     "FS? 04", "GTO @KEY",
     "GTO @ENGINE",
     "LBL @QUIT",
-    "XEQ @TICK",
     "CLLCD",
     "0", 'STO "GrMod"',
     '"XEQ CHCON to"',
@@ -261,7 +258,6 @@ ui = [
     "RCL 31",
     "X=0?", "GTO @NOMOVE",
     "STO 21", "STO 54",
-    "XEQ @TICK",
     *svc("ChMAKE"),
     *svc("ChHASMV"),
     *svc("ChINCHK"),
@@ -282,25 +278,8 @@ ui = [
     "1", "STO 53",
     "XEQ @SETEND",
     "GTO @REDRAW",
-    # ---- clocks: charge the time since the last update to the side to move
-    "LBL @TICK",
-    "TIME", "→HR", "3600", "×", "STO 03",
-    *ptr(1198),
-    "RCL 03", "RCL IND 39", "-", "86400", "MOD", "STO 04",
-    "RCL 03", "STO IND 39",
-    "FS? 04", "RTN",
-    "1196.5", "RCL 05", "2", "÷", "-", "STO 39",
-    "RCL 04", "STO+ IND 39",
-    "RTN",
-    "LBL @CLR",                         # new game: clocks to zero
-    "0", *ptr(1196), "R↓", "STO IND 39",
-    *ptr(1197), "R↓", "STO IND 39",
-    "TIME", "→HR", "3600", "×", *ptr(1198), "R↓", "STO IND 39",
-    "CF 04", "CF 08",
-    "RTN",
     # ---- full screen redraw
     "LBL @DRAW",
-    "XEQ @TICK",
     "CLLCD",
     "1", "STO 84",
     "LBL @DR1",
@@ -313,8 +292,8 @@ ui = [
     "STO 13",
     "12", "X≠Y?", "XEQ @SPR",
     "RCL 84", "RCL 85", "+", "2", "MOD", "X≠0?", "GTO @DR5",   # dark square:
-    "RCL 85", "1", "X≠Y?", "XEQ @S29",                          # fill corner gaps where
-    "RCL 84", "1", "X≠Y?", "XEQ @S30",                          # no coordinate is printed
+    "RCL 85", "4.5", "RCL 32", "3.5", "×", "-", "X≠Y?", "XEQ @S29",   # fill corner gaps
+    "RCL 84", "4.5", "RCL 32", "3.5", "×", "-", "X≠Y?", "XEQ @S30",   # where no coordinate is
     "LBL @DR5",
     "1", "STO+ 85", "RCL 85", "9", "X≠Y?", "GTO @DR2",
     "1", "STO+ 84", "RCL 84", "9", "X≠Y?", "GTO @DR1",
@@ -334,92 +313,72 @@ ui = [
     "RCL 51", "240", "X>Y?", "GTO @SEP",
     "1", "STO 84",                      # coordinates inside the edge squares
     "LBL @CRD",
-    "CLA", "RCL 84", "1150", "+", "STO 39", "ARCL IND 39",
+    "RCL 84", "4.5", "-", "RCL 32", "×", "4.5", "+", "STO 85",       # label shown at place R84
+    "CLA", "RCL 85", "1040", "+", "STO 39", "ARCL IND 39",
     "241", "RCL 84", "30", "×", "-", "1", "AGRAPH",
-    "CLA", "RCL 84", "1140", "+", "STO 39", "ARCL IND 39",
+    "CLA", "RCL 85", "1032", "+", "STO 39", "ARCL IND 39",
     "234", "RCL 84", "30", "×", "4", "-", "AGRAPH",
     "1", "STO+ 84", "RCL 84", "9", "X≠Y?", "GTO @CRD",
-    # panel line 1: clocks
-    *tall_at("W   :    B   :", Y[0], PX),
-    str(Y[0]), "STO 51",
-    str(PX + 12), "STO 52", *ptr(1196), "RCL IND 39", "XEQ @CLK",
-    str(PX + 66), "STO 52", *ptr(1197), "RCL IND 39", "XEQ @CLK",
-    # line 2: your colour and level
-    *tall_at("You:", Y[1], PX),
+    # panel (double-size text)
+    *big_at("You:", Y[0], PX),
     "RCL 32", "X>0?", "XEQ @WH",
     "RCL 32", "X<0?", "XEQ @BL",
-    *tall_at("Level", Y[1], PX + 78),
-    str(Y[1]), "STO 51", str(PX + 114), "STO 52",
-    "RCL 33", "XEQ @TD",
+    *big_at("Level", Y[1], PX),
+    str(Y[1]), "STO 51", str(PX + 72), "STO 52",
+    "RCL 33", "4", "×", "1077", "+", "XEQ @BIG1",
 ]
 for k in MSGS:
     ui += ["RCL 53", str(k), "X=Y?", f"XEQ @MSG{k}"]
 ui += [
-    # line 4: the move being entered
-    *tall_at("Move:", Y[3], PX),
-    str(Y[3]), "STO 51", str(PX + 36), "STO 52",
+    *big_at("Move:", Y[3], PX),
+    str(Y[3]), "STO 51", str(PX + 72), "STO 52",
     "RCL 49", "X=0?", "GTO @PN2",
-    "RCL 50", "XEQ @TSQ",
-    *tall_at("-", Y[3], PX + 48),
-    "6", "STO+ 52",
+    "RCL 50", "XEQ @SQB",
+    *big_at("-", Y[3], PX + 96),
+    "12", "STO+ 52",
     "LBL @PN2",
-    "RCL 83", "XEQ @TSQ",
+    "RCL 83", "XEQ @SQB",
 ]
 for i, h in enumerate(HELP):
-    ui += tall_at(h, Y[4 + i], PX)
+    ui += big_at(h, Y[4 + i], PX)
 ui += [
     "RTN",
-    "LBL @WH", *tall_at("White", Y[1], PX + 30), "RTN",
-    "LBL @BL", *tall_at("Black", Y[1], PX + 30), "RTN",
+    "LBL @WH", *big_at("White", Y[0], PX + 60), "RTN",
+    "LBL @BL", *big_at("Black", Y[0], PX + 60), "RTN",
     # square R39 -> R51 row, R52 column of its top-left pixel
-    "LBL @SQXY",
-    "241", "RCL 39", "10", "÷", "IP", "11", "-", "30", "×", "-", "STO 51",
-    "RCL 39", "10", "MOD", "30", "×", "29", "-", "STO 52",
+    "LBL @SQXY",                        # board seen from your side: flipped when R32 = -1
+    "RCL 39", "10", "÷", "IP", "15.5", "-", "RCL 32", "×", "4.5", "+",
+    "30", "×", "241", "X<>Y", "-", "STO 51",
+    "RCL 39", "10", "MOD", "4.5", "-", "RCL 32", "×", "4.5", "+",
+    "30", "×", "29", "-", "STO 52",
     "RTN",
-    # clock X seconds as mm:ss at R51/R52
-    "LBL @CLK",
-    "IP", "STO 04",
-    "60", "÷", "IP", "100", "MOD", "STO 02",
-    "10", "÷", "IP", "XEQ @TD",
-    "RCL 02", "10", "MOD", "XEQ @TD",
-    "6", "STO+ 52",
-    "RCL 04", "60", "MOD", "STO 02",
-    "10", "÷", "IP", "XEQ @TD",
-    "RCL 02", "10", "MOD",
-    # tall digit X at R51/R52
-    "LBL @TD",
-    "2", "×", "1160", "+",
-    # tall glyph whose two registers start at X
-    "LBL @TG",
-    "STO 03",
-    "CLA", "ARCL IND 03", "RCL 51", "RCL 52", "AGRAPH",
-    "1", "STO+ 03",
-    "CLA", "ARCL IND 03", "RCL 51", "8", "+", "RCL 52", "AGRAPH",
-    "6", "STO+ 52",
-    "RTN",
-    # square name X (e.g. e4) in tall letters
-    "LBL @TSQ",
+    # square name X (e.g. e4) in large letters at R51/R52
+    "LBL @SQB",
     "STO 04",
-    "10", "MOD", "2", "×", "1178", "+", "XEQ @TG",
-    "RCL 04", "10", "÷", "IP", "11", "-", "GTO @TD",
+    "10", "MOD", "4", "×", "1045", "+", "XEQ @BIG1",
+    "RCL 04", "10", "÷", "IP", "4", "×", "1033", "+",
+    # one large character whose 4 registers start at X; R52 moves on 12 pixels
+    "LBL @BIG1",
+    "STO 03",
+    "CLA", "ARCL IND 03", "1", "STO+ 03", "ARCL IND 03",
+    "RCL 51", "RCL 52", "AGRAPH",
+    "1", "STO+ 03",
+    "CLA", "ARCL IND 03", "1", "STO+ 03", "ARCL IND 03",
+    "RCL 51", "8", "+", "RCL 52", "AGRAPH",
+    "12", "STO+ 52",
+    "RTN",
 ]
 for k, m in MSGS.items():
-    ui += [f"LBL @MSG{k}"] + tall_at(m, Y[2], PX) + ["RTN"]
-ui += [
-]
+    ui += [f"LBL @MSG{k}"] + big_at(m, Y[2], PX) + ["RTN"]
 # one-time tables: tiny coordinate glyphs and tall panel glyphs
-ui += ["LBL @UINIT", "1141", "STO 03"]
-for c in "abcdefgh":
+ui += ["LBL @UINIT", "1033", "STO 03"]       # tiny coordinate glyphs: a-h 1033.., 1-8 1041..
+for c in "abcdefgh12345678":
     ui += lit(tiny_glyph(c)) + ["ASTO IND 03", "1", "STO+ 03"]
-ui += ["1151", "STO 03"]
-for c in "12345678":
-    ui += lit(tiny_glyph(c)) + ["ASTO IND 03", "1", "STO+ 03"]
-ui += ["1160", "STO 03"]                # tall: digits 0-9 at 1160.., files a-h at 1180..
-for c in "0123456789abcdefgh":
-    t, b = tall_glyph(c)
-    for part in (t, b):
+for c in "abcdefgh12345678":           # large glyphs, 4 registers each: a-h 1049.., 1-8 1081..
+    t, b = big_glyph(c)
+    for part in (t[:6], t[6:], b[:6], b[6:]):
         ui += lit(part) + ["ASTO IND 03", "1", "STO+ 03"]
-ui += ["GTO @CLR"]
+ui += ["CF 04", "CF 08", "RTN"]
 
 # sprites: R13 = code, R51/R52 = square origin. Most common codes are tested first.
 sp = sprite_list()

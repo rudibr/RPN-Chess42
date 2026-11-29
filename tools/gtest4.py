@@ -34,9 +34,6 @@ c = new_calc(); press(PM); print("after +/-: you =", c.regs[32], " side to move 
 screenshot(c, 't_swap.png')
 # 4. 0 = play for me: two moves happen (yours by the calculator, then its reply)
 c = new_calc(); press(ZERO); b = chess.Board(); print("after 0: side to move =", c.regs[5], "(1 = your turn again)", "last:", m2uci(c.regs[54]))
-# 8. clocks run for the side to move
-c = new_calc(); move('e2e4'); print("clocks W/B (s):", round(float(c.regs[1196]), 1), round(float(c.regs[1197]), 1))
-screenshot(c, 't_clock.png')
 # 9. EXIT and continue
 press(EXIT) if False else None
 c.keys.append(EXIT); print("EXIT ->", c.cont(), repr(c.display[-1]), c.named)

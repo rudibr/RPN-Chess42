@@ -6,9 +6,9 @@ def state(c):
     R=c.regs
     bd = tuple(int(R[i].to_integral_value(rounding='ROUND_DOWN')) if abs(R[i])>=1 else 0 for i in range(100,220))
     # PL consistency
-    for k in range(1081,1113):
+    for k in range(1001,1033):
         if R[k]!=0:
-            v=R[int(R[k])]; assert abs(v)>=1 and int((abs(v)%1)*100+D('0.5'))==k-1080, ('PL',k)
+            v=R[int(R[k])]; assert abs(v)>=1 and int((abs(v)%1)*100+D('0.5'))==k-1000, ('PL',k)
     return bd, R[5], R[7], R[8], R[9], R[10], R[6]
 games=0; plies=0
 for g in range(15):
